@@ -18,11 +18,12 @@ export default function AdminProducts() {
 
   const [form, setForm] = useState({
     name: "",
-    category: "Processors",
+    category: "None",
     brand: "",
     spec: "",
     price: "",
     oldPrice: "",
+    percentOff: "",
     stock: "10",
     badge: "",
     image: "",
@@ -47,11 +48,12 @@ export default function AdminProducts() {
   const handleOpenAdd = () => {
     setForm({
       name: "",
-      category: "Processors",
+      category: "None",
       brand: "",
       spec: "",
       price: "",
       oldPrice: "",
+      percentOff: "",
       stock: "15",
       badge: "New",
       image: "",
@@ -69,6 +71,7 @@ export default function AdminProducts() {
       spec: p.spec,
       price: String(p.price),
       oldPrice: p.oldPrice ? String(p.oldPrice) : "",
+      percentOff: p.oldPrice && p.price ? String(Math.round((1 - p.price / p.oldPrice) * 100)) : "",
       stock: String(p.stock),
       badge: p.badge || "",
       image: p.image || "",
@@ -106,31 +109,35 @@ export default function AdminProducts() {
     e.preventDefault();
     if (!form.name || !form.price) return;
 
+    // Calculate prices based on percent off
+    const enteredPrice = Number(form.price);
+    const pct = form.percentOff ? Number(form.percentOff) : 0;
+    let finalPrice = enteredPrice;
+    let finalOldPrice = form.oldPrice ? Number(form.oldPrice) : null;
+
+    if (pct > 0 && pct < 100) {
+      // Entered price becomes oldPrice, discounted becomes the new price
+      finalOldPrice = enteredPrice;
+      finalPrice = Math.round(enteredPrice * (1 - pct / 100));
+    }
+
+    const productData = {
+      name: form.name,
+      category: form.category,
+      brand: form.brand || "Generic",
+      spec: form.spec || "Hardware component",
+      price: finalPrice,
+      oldPrice: finalOldPrice,
+      stock: Number(form.stock),
+      badge: form.badge || null,
+      image: form.image || "",
+    };
+
     if (editingProduct) {
-      await updateProduct(editingProduct._id || editingProduct.id, {
-        name: form.name,
-        category: form.category,
-        brand: form.brand,
-        spec: form.spec,
-        price: Number(form.price),
-        oldPrice: form.oldPrice ? Number(form.oldPrice) : null,
-        stock: Number(form.stock),
-        badge: form.badge || null,
-        image: form.image || "",
-      });
+      await updateProduct(editingProduct._id || editingProduct.id, productData);
       setEditingProduct(null);
     } else {
-      await addProduct({
-        name: form.name,
-        category: form.category,
-        brand: form.brand || "Generic",
-        spec: form.spec || "Hardware component",
-        price: Number(form.price),
-        oldPrice: form.oldPrice ? Number(form.oldPrice) : null,
-        stock: Number(form.stock),
-        badge: form.badge || null,
-        image: form.image || "",
-      });
+      await addProduct(productData);
       setIsAdding(false);
     }
   };
@@ -393,6 +400,7 @@ export default function AdminProducts() {
                     onChange={(e) => setForm({ ...form, category: e.target.value })}
                     className="input"
                   >
+                    <option value="None">None</option>
                     {CATEGORIES.map((c) => (
                       <option key={c.slug} value={c.name}>
                         {c.name}
@@ -437,13 +445,14 @@ export default function AdminProducts() {
                   />
                 </div>
                 <div>
-                  <label className="label">Old Price ($)</label>
+                  <label className="label">Discount (%)</label>
                   <input
                     type="number"
-                    min="1"
-                    value={form.oldPrice}
-                    onChange={(e) => setForm({ ...form, oldPrice: e.target.value })}
-                    placeholder="349 (opt)"
+                    min="0"
+                    max="99"
+                    value={form.percentOff}
+                    onChange={(e) => setForm({ ...form, percentOff: e.target.value })}
+                    placeholder="0"
                     className="input"
                   />
                 </div>
@@ -460,6 +469,22 @@ export default function AdminProducts() {
                   />
                 </div>
               </div>
+
+              {/* Price Preview */}
+              {form.price && Number(form.percentOff) > 0 && (
+                <div className="rounded-xl border border-line bg-tile/40 p-3 flex items-center gap-3">
+                  <div className="text-xs text-mute">Price Preview:</div>
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-lg font-bold text-green-500">
+                      ${Math.round(Number(form.price) * (1 - Number(form.percentOff) / 100))}
+                    </span>
+                    <span className="text-sm text-mute line-through">${form.price}</span>
+                    <span className="rounded bg-accent/10 px-1.5 py-0.5 text-xs font-bold text-accent">
+                      {form.percentOff}% OFF
+                    </span>
+                  </div>
+                </div>
+              )}
 
               <div>
                 <label className="label">Badge (optional)</label>
