@@ -15,18 +15,15 @@ const COMPONENT_SLOTS = CATEGORIES.map((c) => ({
 }));
 
 export default function BuildPC() {
-  const { products } = useStore();
+  const { products, pcBuild, removeBuildPart, clearPcBuild } = useStore();
   const { add, openCart } = useCartContext();
   const navigate = useNavigate();
 
-  const [selected, setSelected] = useState({});
-  const [activeSlot, setActiveSlot] = useState(null);
-  const [searchTerm, setSearchTerm] = useState("");
   const [addedNotice, setAddedNotice] = useState(false);
 
   const selectedItems = useMemo(
-    () => COMPONENT_SLOTS.map((s) => selected[s.key]).filter(Boolean),
-    [selected]
+    () => COMPONENT_SLOTS.map((s) => pcBuild[s.key]).filter(Boolean),
+    [pcBuild]
   );
 
   const totalPrice = useMemo(
@@ -43,35 +40,8 @@ export default function BuildPC() {
     [selectedItems]
   );
 
-  const slotProducts = useMemo(() => {
-    if (!activeSlot) return [];
-    const q = searchTerm.trim().toLowerCase();
-    return products
-      .filter((p) => p.category === activeSlot)
-      .filter(
-        (p) =>
-          !q ||
-          p.name?.toLowerCase().includes(q) ||
-          p.brand?.toLowerCase().includes(q) ||
-          p.spec?.toLowerCase().includes(q)
-      )
-      .sort((a, b) => (b.stock > 0 ? 1 : 0) - (a.stock > 0 ? 1 : 0));
-  }, [activeSlot, products, searchTerm]);
-
-  const handleSelectPart = (slotKey, product) => {
-    setSelected((prev) => ({ ...prev, [slotKey]: product }));
-    setActiveSlot(null);
-    setSearchTerm("");
-    setAddedNotice(false);
-  };
-
-  const handleRemovePart = (slotKey) => {
-    setSelected((prev) => {
-      const next = { ...prev };
-      delete next[slotKey];
-      return next;
-    });
-    setAddedNotice(false);
+  const handleChooseSlot = (slot) => {
+    navigate(`/category/${slot.slug}?builder=${encodeURIComponent(slot.key)}`);
   };
 
   const handleAddAllToCart = () => {
@@ -98,14 +68,14 @@ export default function BuildPC() {
           </div>
           <h1 className="mt-2 text-3xl font-bold tracking-tight">Build Your PC</h1>
           <p className="mt-1 text-sm text-mute">
-            Pick compatible hardware from our live catalog and add your full custom rig to cart in one click.
+            Pick compatible hardware from each category and add your full custom rig to cart in one click.
           </p>
         </div>
 
         {selectedItems.length > 0 && (
           <button
             onClick={() => {
-              setSelected({});
+              clearPcBuild();
               setAddedNotice(false);
             }}
             className="btn-outline h-10 px-4 text-xs font-semibold self-start sm:self-auto"
@@ -120,7 +90,7 @@ export default function BuildPC() {
         {/* Component Slots */}
         <div className="space-y-3 lg:col-span-8">
           {COMPONENT_SLOTS.map((slot) => {
-            const chosen = selected[slot.key];
+            const chosen = pcBuild[slot.key];
             const availableCount = products.filter(
               (p) => p.category === slot.key && p.stock > 0
             ).length;
@@ -183,17 +153,17 @@ export default function BuildPC() {
 
                   <div className="flex items-center gap-2">
                     <button
-                      onClick={() => {
-                        setActiveSlot(slot.key);
-                        setSearchTerm("");
-                      }}
+                      onClick={() => handleChooseSlot(slot)}
                       className={chosen ? "btn-outline h-9 px-3 text-xs" : "btn-primary h-9 px-4 text-xs"}
                     >
-                      {chosen ? "Change" : `+ Choose`}
+                      {chosen ? "Change" : "Select"}
                     </button>
                     {chosen && (
                       <button
-                        onClick={() => handleRemovePart(slot.key)}
+                        onClick={() => {
+                          removeBuildPart(slot.key);
+                          setAddedNotice(false);
+                        }}
                         className="btn-outline h-9 w-9 px-0 text-mute hover:text-red-500"
                         aria-label={`Remove ${slot.label}`}
                         title="Remove component"
@@ -272,103 +242,6 @@ export default function BuildPC() {
           </div>
         </aside>
       </div>
-
-      {/* Component Picker Modal */}
-      {activeSlot && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4">
-          <div className="relative flex max-h-[85vh] w-full max-w-2xl flex-col rounded-3xl border border-line bg-card shadow-lift">
-            <div className="flex items-center justify-between border-b border-line px-6 py-4">
-              <div>
-                <h3 className="text-lg font-bold">Select {activeSlot}</h3>
-                <p className="text-xs text-mute">Choose a component from available inventory</p>
-              </div>
-              <button
-                onClick={() => setActiveSlot(null)}
-                className="grid h-9 w-9 place-items-center rounded-lg text-mute hover:bg-tile hover:text-ink"
-                aria-label="Close selector"
-              >
-                <Icon name="x" className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="border-b border-line px-6 py-3">
-              <div className="relative">
-                <Icon name="search" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-mute" />
-                <input
-                  type="text"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder={`Search ${activeSlot.toLowerCase()} by name, brand, or spec…`}
-                  className="input h-10 pl-9 text-sm"
-                  autoFocus
-                />
-              </div>
-            </div>
-
-            <div className="flex-1 overflow-y-auto p-4 space-y-2.5">
-              {slotProducts.length === 0 ? (
-                <div className="py-12 text-center text-sm text-mute">
-                  No matching {activeSlot.toLowerCase()} found.
-                </div>
-              ) : (
-                slotProducts.map((p) => {
-                  const out = p.stock === 0;
-                  const isChosen =
-                    selected[activeSlot] &&
-                    String(selected[activeSlot].id || selected[activeSlot]._id) ===
-                      String(p.id || p._id);
-
-                  return (
-                    <div
-                      key={p.id || p._id}
-                      className={`flex items-center justify-between gap-4 rounded-2xl border p-3 transition ${
-                        isChosen
-                          ? "border-brand bg-brand/5"
-                          : "border-line bg-page/40 hover:border-brand/50"
-                      }`}
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <img
-                          src={p.image || categoryImages[p.category]}
-                          alt={p.name}
-                          className="h-12 w-12 shrink-0 rounded-xl bg-tile object-contain p-1"
-                        />
-                        <div className="min-w-0">
-                          <div className="truncate text-sm font-semibold text-ink">{p.name}</div>
-                          <div className="truncate text-xs text-mute">
-                            {p.brand} • {p.spec}
-                          </div>
-                          <div className={`mt-0.5 text-[11px] font-medium ${out ? "text-accent" : "text-green-600 dark:text-green-400"}`}>
-                            {out ? "Out of stock" : `${p.stock} in stock`}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-3 shrink-0">
-                        <div className="text-right">
-                          <div className="text-sm font-bold">{money(p.price)}</div>
-                          {p.oldPrice && p.oldPrice > p.price && (
-                            <div className="text-xs text-mute line-through">
-                              {money(p.oldPrice)}
-                            </div>
-                          )}
-                        </div>
-                        <button
-                          disabled={out}
-                          onClick={() => handleSelectPart(activeSlot, p)}
-                          className="btn-primary h-9 px-4 text-xs"
-                        >
-                          {isChosen ? "Selected" : "Select"}
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

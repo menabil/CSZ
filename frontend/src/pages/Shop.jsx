@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useStore } from "../context/StoreContext";
 import { CATEGORIES, SORT_OPTIONS } from "../data/categories";
 import useProductFilter from "../hooks/useProductFilter";
@@ -15,10 +15,12 @@ export default function Shop() {
 }
 
 function ShopView({ slug }) {
-  const { products } = useStore();
+  const { products, pcBuild, selectBuildPart } = useStore();
+  const navigate = useNavigate();
   const category = CATEGORIES.find((c) => c.slug === slug);
   const [params, setParams] = useSearchParams();
   const q = params.get("q") || "";
+  const builderSlot = params.get("builder") || "";
   const [showFilters, setShowFilters] = useState(false);
 
   const base = useMemo(() => (category ? products.filter((p) => p.category === category.name) : products), [category, products]);
@@ -26,12 +28,49 @@ function ShopView({ slug }) {
 
   if (slug && !category) return <NotFound />;
 
-  const setQ = (value) => setParams(value ? { q: value } : {}, { replace: true });
-  const reset = () => { f.reset(); setParams({}, { replace: true }); };
+  const setQ = (value) => {
+    const next = {};
+    if (value) next.q = value;
+    if (builderSlot) next.builder = builderSlot;
+    setParams(next, { replace: true });
+  };
+  const reset = () => {
+    f.reset();
+    setParams(builderSlot ? { builder: builderSlot } : {}, { replace: true });
+  };
   const activeCount = f.activeCount + (q ? 1 : 0);
+
+  const handleSelectForBuild = (product) => {
+    const targetSlot = builderSlot || product.category;
+    selectBuildPart(targetSlot, product);
+    navigate("/build-pc");
+  };
+
+  const selectedBuildProduct = builderSlot ? pcBuild[builderSlot] : null;
+  const selectedBuildId = selectedBuildProduct ? (selectedBuildProduct._id || selectedBuildProduct.id) : null;
 
   return (
     <div className="container-x py-8">
+      {builderSlot && (
+        <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-brand/30 bg-brand/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand text-onbrand">
+              <Icon name="chip" className="h-5 w-5" />
+            </span>
+            <div>
+              <div className="text-sm font-bold text-ink">
+                Selecting {builderSlot} for your PC Build
+              </div>
+              <div className="text-xs text-mute">
+                Click &ldquo;Select&rdquo; on any product below to add it to your build.
+              </div>
+            </div>
+          </div>
+          <Link to="/build-pc" className="btn-outline h-9 px-4 text-xs font-semibold self-start sm:self-auto">
+            Back to Build PC
+          </Link>
+        </div>
+      )}
       <nav className="text-sm text-mute" aria-label="Breadcrumb">
         <Link to="/" className="hover:text-ink">Home</Link> / <Link to="/shop" className="hover:text-ink">Shop</Link>
         {category && <> / <span className="text-ink">{category.name}</span></>}
@@ -58,7 +97,13 @@ function ShopView({ slug }) {
         <aside className={`${showFilters ? "block" : "hidden"} lg:block`}>
           <div className="lg:sticky lg:top-24"><FilterPanel q={q} setQ={setQ} f={f} onReset={reset} /></div>
         </aside>
-        <ProductGrid products={f.list} onReset={reset} cols="xl:grid-cols-3" />
+        <ProductGrid
+          products={f.list}
+          onReset={reset}
+          cols="xl:grid-cols-3"
+          onSelectBuildPart={builderSlot ? handleSelectForBuild : undefined}
+          selectedBuildId={selectedBuildId}
+        />
       </div>
     </div>
   );

@@ -8,6 +8,38 @@ export function StoreProvider({ children }) {
   const [products, setProducts] = useState(initialProducts);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [pcBuild, setPcBuild] = useState(() => {
+    try {
+      const saved = localStorage.getItem("csz-pc-build");
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("csz-pc-build", JSON.stringify(pcBuild));
+    } catch {
+      // ignore storage errors
+    }
+  }, [pcBuild]);
+
+  const selectBuildPart = useCallback((slotKey, product) => {
+    setPcBuild((prev) => ({ ...prev, [slotKey]: product }));
+  }, []);
+
+  const removeBuildPart = useCallback((slotKey) => {
+    setPcBuild((prev) => {
+      const next = { ...prev };
+      delete next[slotKey];
+      return next;
+    });
+  }, []);
+
+  const clearPcBuild = useCallback(() => {
+    setPcBuild({});
+  }, []);
 
   // Fetch products from backend API
   const fetchProducts = useCallback(async () => {
@@ -256,6 +288,10 @@ export function StoreProvider({ children }) {
     fetchProducts,
     fetchOrders,
     stats,
+    pcBuild,
+    selectBuildPart,
+    removeBuildPart,
+    clearPcBuild,
   };
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

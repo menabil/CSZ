@@ -5,7 +5,11 @@ import { categoryImages } from "../assets/images";
 import { money } from "../utils/format";
 import { useCartContext } from "../context/CartContext";
 
-export default function ProductCard({ product: p }) {
+export default function ProductCard({
+  product: p,
+  onSelectBuildPart,
+  isSelectedForBuild = false,
+}) {
   const { add } = useCartContext();
   const [liked, setLiked] = useState(false);
   const out = p.stock === 0;
@@ -43,7 +47,17 @@ export default function ProductCard({ product: p }) {
             </div>
             <div className={`mt-0.5 text-xs ${out || low ? "text-accent" : "text-mute"}`}>{out ? "Out of stock" : low ? `Only ${p.stock} left` : "In stock"}</div>
           </div>
-          <button onClick={() => add(p)} disabled={out} className="btn-primary h-10 px-4 text-sm">Add</button>
+          {onSelectBuildPart ? (
+            <button
+              onClick={() => onSelectBuildPart(p)}
+              disabled={out}
+              className="btn-primary h-10 px-4 text-sm"
+            >
+              {isSelectedForBuild ? "Selected" : "Select"}
+            </button>
+          ) : (
+            <button onClick={() => add(p)} disabled={out} className="btn-primary h-10 px-4 text-sm">Add</button>
+          )}
         </div>
       </div>
     </article>
