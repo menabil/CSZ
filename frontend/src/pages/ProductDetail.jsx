@@ -152,7 +152,7 @@ function Detail({ p, allProducts }) {
         <Link to="/" className="hover:text-ink">Home</Link>
         {" / "}
         {catSlug ? (
-          <Link to={`/category/${catSlug}`} className="hover:text-ink">{p.category}</Link>
+          <Link to={`/category/${encodeURIComponent(catSlug)}`} className="hover:text-ink">{p.category}</Link>
         ) : (
           <Link to="/shop" className="hover:text-ink">Shop</Link>
         )}

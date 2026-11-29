@@ -1,23 +1,41 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Icon from "./Icon";
 import { useAuth } from "../context/AuthContext";
+
+const emptyForm = () => ({
+  name: "",
+  email: "",
+  password: "",
+  phone: "",
+  address: "",
+  city: "Dhaka",
+});
 
 export default function AuthModal() {
   const { authModal, closeAuthModal, login, register } = useAuth();
   const [isRegister, setIsRegister] = useState(authModal.mode === "register");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    password: "",
-    phone: "",
-    address: "",
-    city: "Dhaka",
-  });
+  const [form, setForm] = useState(emptyForm);
+
+  useEffect(() => {
+    setIsRegister(authModal.mode === "register");
+    setForm(emptyForm());
+    setError("");
+    setLoading(false);
+    setShowPassword(false);
+  }, [authModal.open, authModal.mode]);
 
   if (!authModal.open) return null;
+
+  const switchMode = (register) => {
+    setIsRegister(register);
+    setForm(emptyForm());
+    setError("");
+    setShowPassword(false);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -60,12 +78,6 @@ export default function AuthModal() {
     }
   };
 
-  const handleQuickFill = (email, password) => {
-    setIsRegister(false);
-    setForm((prev) => ({ ...prev, email, password }));
-    setError("");
-  };
-
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="relative w-full max-w-md rounded-3xl border border-line bg-card p-6 sm:p-8 shadow-lift">
@@ -92,38 +104,6 @@ export default function AuthModal() {
               : "Access your account, track orders, or enter management panel"}
           </p>
         </div>
-
-        {/* Quick Demo Login Credentials Pill Strip */}
-        {!isRegister && (
-          <div className="mt-4 rounded-xl border border-line/60 bg-tile/40 p-2.5 text-xs">
-            <div className="text-[11px] font-semibold text-mute uppercase mb-1.5 text-center">
-              Quick Role Test Fill:
-            </div>
-            <div className="grid grid-cols-3 gap-1.5">
-              <button
-                type="button"
-                onClick={() => handleQuickFill("admin@csz.com", "admin123")}
-                className="rounded-lg border border-line bg-card py-1 px-1.5 text-center font-semibold text-[11px] text-brand hover:border-brand transition"
-              >
-                👑 Admin
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickFill("moderator@csz.com", "mod123")}
-                className="rounded-lg border border-line bg-card py-1 px-1.5 text-center font-semibold text-[11px] text-purple-600 dark:text-purple-400 hover:border-purple-500 transition"
-              >
-                🛠️ Moderator
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickFill("user@csz.com", "user123")}
-                className="rounded-lg border border-line bg-card py-1 px-1.5 text-center font-semibold text-[11px] text-emerald-600 dark:text-emerald-400 hover:border-emerald-500 transition"
-              >
-                👤 Customer
-              </button>
-            </div>
-          </div>
-        )}
 
         {/* Error Alert */}
         {error && (
@@ -163,14 +143,25 @@ export default function AuthModal() {
 
           <div>
             <label className="label">Password</label>
-            <input
-              required
-              type="password"
-              placeholder="At least 6 characters"
-              value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })}
-              className="input h-10"
-            />
+            <div className="relative">
+              <input
+                required
+                type={showPassword ? "text" : "password"}
+                placeholder="At least 6 characters"
+                value={form.password}
+                onChange={(e) => setForm({ ...form, password: e.target.value })}
+                className="input h-10 pr-16"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((visible) => !visible)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-brand hover:underline"
+              >
+                {showPassword ? "Hide" : "Show"}
+              </button>
+            </div>
           </div>
 
           {isRegister && (
@@ -227,10 +218,7 @@ export default function AuthModal() {
               Already have an account?{" "}
               <button
                 type="button"
-                onClick={() => {
-                  setIsRegister(false);
-                  setError("");
-                }}
+                onClick={() => switchMode(false)}
                 className="font-semibold text-brand hover:underline"
               >
                 Sign In
@@ -241,10 +229,7 @@ export default function AuthModal() {
               Don't have an account yet?{" "}
               <button
                 type="button"
-                onClick={() => {
-                  setIsRegister(true);
-                  setError("");
-                }}
+                onClick={() => switchMode(true)}
                 className="font-semibold text-brand hover:underline"
               >
                 Create Account

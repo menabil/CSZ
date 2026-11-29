@@ -25,7 +25,7 @@ export default function ProductCard({
   const { favoriteIds, toggleFavorite } = useStore();
   const out = p.stock === 0;
   const low = !out && p.stock < 10;
-  const image = p.image || categoryImages[p.category];
+  const image = p.image || categoryImages[p.category] || categoryImages["Processors"];
   const imageScale = p.image ? "" : fallbackImageScale[p.category] || "";
   const liked = favoriteIds.includes(String(p._id || p.id));
 

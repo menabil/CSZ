@@ -1,4 +1,4 @@
-import { NavLink, Outlet, Link } from "react-router-dom";
+import { NavLink, Outlet, Link, useNavigate } from "react-router-dom";
 import Logo from "../components/Logo";
 import Icon from "../components/Icon";
 import ThemeToggle from "../components/ThemeToggle";
@@ -8,6 +8,12 @@ import { useAuth } from "../context/AuthContext";
 export default function AdminLayout() {
   const { stats } = useStore();
   const { user, isAdmin, isModerator, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate("/");
+  };
 
   const allLinks = [
     ...(isAdmin
@@ -50,7 +56,7 @@ export default function AdminLayout() {
                   {user.role}
                 </span>
                 <button
-                  onClick={logout}
+                  onClick={handleLogout}
                   className="ml-1 text-mute hover:text-red-500 text-xs font-medium"
                   title="Sign Out"
                 >

@@ -10,7 +10,10 @@ export default function AdminProducts() {
   const { products, updateProductStock, updateProduct, addProduct, deleteProduct } = useStore();
   const [search, setSearch] = useState("");
   const [selectedCat, setSelectedCat] = useState("All");
+  const [selectedBrand, setSelectedBrand] = useState("All");
   const [stockFilter, setStockFilter] = useState("All"); // All, Low, Out
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
   const [editingProduct, setEditingProduct] = useState(null);
   const [isAdding, setIsAdding] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -36,15 +39,26 @@ export default function AdminProducts() {
       !search ||
       p.name?.toLowerCase().includes(term) ||
       p.brand?.toLowerCase().includes(term) ||
-      p.spec?.toLowerCase().includes(term);
+      p.spec?.toLowerCase().includes(term) ||
+      p.description?.toLowerCase().includes(term);
     const matchCat = selectedCat === "All" || p.category === selectedCat;
+    const matchBrand = selectedBrand === "All" || p.brand === selectedBrand;
     const matchStock =
       stockFilter === "All" ||
       (stockFilter === "Low" && p.stock > 0 && p.stock <= 5) ||
       (stockFilter === "Out" && p.stock === 0) ||
       (stockFilter === "In" && p.stock > 5);
-    return matchSearch && matchCat && matchStock;
+    const price = Number(p.price);
+    const matchPrice =
+      (minPrice === "" || price >= Number(minPrice)) &&
+      (maxPrice === "" || price <= Number(maxPrice));
+    return matchSearch && matchCat && matchBrand && matchStock && matchPrice;
   });
+  const brands = [...new Set(products.map((p) => p.brand).filter(Boolean))].sort();
+  const customCategories = [...new Set(products.map((product) => product.category).filter((category) => category && category !== "None"))]
+    .filter((category) => !CATEGORIES.some((item) => item.name.toLowerCase() === category.toLowerCase()))
+    .sort();
+  const categoryOptions = [...CATEGORIES.map((category) => category.name), ...customCategories];
 
   const handleOpenAdd = () => {
     setForm({
@@ -110,7 +124,7 @@ export default function AdminProducts() {
 
   const handleSave = async (e) => {
     e.preventDefault();
-    if (!form.name || !form.price) return;
+    if (!form.name.trim() || !form.price || !form.category.trim()) return;
 
     // Calculate prices based on percent off
     const enteredPrice = Number(form.price);
@@ -126,7 +140,9 @@ export default function AdminProducts() {
 
     const productData = {
       name: form.name,
-      category: form.category,
+      category:
+        CATEGORIES.find((category) => category.name.toLowerCase() === form.category.trim().toLowerCase())?.name ||
+        form.category.trim(),
       brand: form.brand || "Generic",
       spec: form.spec || "Hardware component",
       description: form.description,
@@ -162,41 +178,69 @@ export default function AdminProducts() {
       </div>
 
       {/* Filters & Search */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap gap-2">
-          <select
-            value={selectedCat}
-            onChange={(e) => setSelectedCat(e.target.value)}
-            className="input h-10 w-auto text-xs"
-          >
-            <option value="All">All Categories</option>
-            {CATEGORIES.map((c) => (
-              <option key={c.slug} value={c.name}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap gap-2">
+            <select
+              value={selectedCat}
+              onChange={(e) => setSelectedCat(e.target.value)}
+              className="input h-10 w-auto text-xs"
+            >
+              <option value="All">All Categories</option>
+              {categoryOptions.map((category) => <option key={category} value={category}>{category}</option>)}
+            </select>
 
-          <select
-            value={stockFilter}
-            onChange={(e) => setStockFilter(e.target.value)}
-            className="input h-10 w-auto text-xs"
-          >
-            <option value="All">All Stock Levels</option>
-            <option value="In">In Stock (&gt; 5)</option>
-            <option value="Low">Low Stock (1 – 5)</option>
-            <option value="Out">Out of Stock (0)</option>
-          </select>
+            <select
+              value={selectedBrand}
+              onChange={(e) => setSelectedBrand(e.target.value)}
+              className="input h-10 w-auto text-xs"
+            >
+              <option value="All">All Brands</option>
+              {brands.map((brand) => <option key={brand} value={brand}>{brand}</option>)}
+            </select>
+
+            <select
+              value={stockFilter}
+              onChange={(e) => setStockFilter(e.target.value)}
+              className="input h-10 w-auto text-xs"
+            >
+              <option value="All">All Stock Levels</option>
+              <option value="In">In Stock (&gt; 5)</option>
+              <option value="Low">Low Stock (1 – 5)</option>
+              <option value="Out">Out of Stock (0)</option>
+            </select>
+          </div>
+
+          <div className="relative min-w-[260px]">
+            <Icon name="search" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-mute" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search products, brands, specs…"
+              className="input h-10 pl-9 text-xs"
+            />
+          </div>
         </div>
-
-        <div className="relative min-w-[260px]">
-          <Icon name="search" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-mute" />
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-medium text-mute">Price range:</span>
           <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search products, brands, specs…"
-            className="input h-10 pl-9 text-xs"
+            type="number"
+            min="0"
+            aria-label="Minimum product price"
+            value={minPrice}
+            onChange={(e) => setMinPrice(e.target.value)}
+            placeholder="Min"
+            className="input h-9 w-24 text-xs"
+          />
+          <input
+            type="number"
+            min="0"
+            aria-label="Maximum product price"
+            value={maxPrice}
+            onChange={(e) => setMaxPrice(e.target.value)}
+            placeholder="Max"
+            className="input h-9 w-24 text-xs"
           />
         </div>
       </div>
@@ -398,19 +442,21 @@ export default function AdminProducts() {
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="label">Category</label>
-                  <select
+                  <label className="label" htmlFor="product-category">Category</label>
+                  <input
+                    id="product-category"
+                    list="product-category-options"
+                    required
                     value={form.category}
                     onChange={(e) => setForm({ ...form, category: e.target.value })}
                     className="input"
-                  >
-                    <option value="None">None</option>
-                    {CATEGORIES.map((c) => (
-                      <option key={c.slug} value={c.name}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
+                    placeholder="Select or type a category"
+                  />
+                  <datalist id="product-category-options">
+                    <option value="None" />
+                    {categoryOptions.map((category) => <option key={category} value={category} />)}
+                  </datalist>
+                  <p className="mt-1 text-[11px] text-mute">Choose a suggested category or enter a new one.</p>
                 </div>
                 <div>
                   <label className="label">Brand</label>

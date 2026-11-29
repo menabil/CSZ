@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import Icon from "./Icon";
 import Logo from "./Logo";
@@ -7,6 +7,7 @@ import { useCartContext } from "../context/CartContext";
 import { useTheme } from "../context/ThemeContext";
 import { useStore } from "../context/StoreContext";
 import { useAuth } from "../context/AuthContext";
+import { money } from "../utils/format";
 
 const NAV = [
   { to: "/", label: "Home", end: true },
@@ -18,30 +19,92 @@ const NAV = [
 export default function Header() {
   const { count, openCart } = useCartContext();
   const { isDark, toggleTheme } = useTheme();
-  const { stats } = useStore();
+  const { stats, products } = useStore();
   const { user, isAuthenticated, isAdmin, isStaff, logout, openAuthModal } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [menu, setMenu] = useState(false);
   const [userDropdown, setUserDropdown] = useState(false);
+  const [searchFocused, setSearchFocused] = useState(false);
   const [q, setQ] = useState("");
 
   useEffect(() => {
     setMenu(false);
     setUserDropdown(false);
+    setSearchFocused(false);
   }, [pathname]);
+
+  const liveMatches = useMemo(() => {
+    const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (words.length === 0) return [];
+    return products
+      .filter((product) => {
+        const searchable = `${product.name} ${product.brand} ${product.spec} ${product.category} ${product.description || ""}`.toLowerCase();
+        return words.every((word) => searchable.includes(word));
+      })
+      .slice(0, 5);
+  }, [products, q]);
 
   const submit = (e) => {
     e.preventDefault();
+    setSearchFocused(false);
     navigate(q.trim() ? `/shop?q=${encodeURIComponent(q.trim())}` : "/shop");
   };
 
-  const searchForm = (cls) => (
-    <form onSubmit={submit} role="search" className={`relative ${cls}`}>
-      <label className="sr-only" htmlFor="site-search">Search parts</label>
-      <Icon name="search" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-mute" />
-      <input id="site-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search CPUs, GPUs, RAM…" className="input h-10 bg-page pl-9" />
-    </form>
+  const searchForm = (cls, inputId) => (
+    <div className={`relative ${cls}`}>
+      <form onSubmit={submit} role="search" className="relative">
+        <label className="sr-only" htmlFor={inputId}>Search parts</label>
+        <Icon name="search" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-mute" />
+        <input
+          id={inputId}
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          onFocus={() => setSearchFocused(true)}
+          onBlur={() => setTimeout(() => setSearchFocused(false), 150)}
+          placeholder="Search CPUs, GPUs, RAM…"
+          autoComplete="off"
+          aria-expanded={searchFocused && Boolean(q.trim())}
+          aria-controls={`${inputId}-results`}
+          className="input h-10 bg-page pl-9"
+        />
+      </form>
+      {searchFocused && q.trim() && (
+        <div id={`${inputId}-results`} className="absolute left-0 right-0 top-12 z-50 overflow-hidden rounded-xl border border-line bg-card shadow-lift">
+          {liveMatches.length > 0 ? (
+            <ul className="divide-y divide-line">
+              {liveMatches.map((product) => (
+                <li key={product._id || product.id}>
+                  <Link
+                    to={`/product/${product._id || product.id}`}
+                    onClick={() => {
+                      setSearchFocused(false);
+                      setQ("");
+                    }}
+                    className="flex items-center justify-between gap-3 px-3 py-2.5 text-sm hover:bg-tile"
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate font-medium">{product.name}</span>
+                      <span className="block truncate text-xs text-mute">{product.brand} · {product.category}</span>
+                    </span>
+                    <span className="shrink-0 text-xs font-semibold">{money(product.price)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="px-3 py-4 text-sm text-mute">No matching products.</p>
+          )}
+          <Link
+            to={`/shop?q=${encodeURIComponent(q.trim())}`}
+            onClick={() => setSearchFocused(false)}
+            className="block border-t border-line px-3 py-2.5 text-xs font-semibold text-brand hover:bg-tile"
+          >
+            View all results and filters
+          </Link>
+        </div>
+      )}
+    </div>
   );
 
   return (
@@ -55,13 +118,13 @@ export default function Header() {
             </NavLink>
           ))}
         </nav>
-        {searchForm("ml-auto hidden max-w-sm flex-1 sm:block")}
+        {searchForm("ml-auto hidden max-w-sm flex-1 sm:block", "site-search-desktop")}
         <div className="ml-auto flex items-center gap-2 sm:ml-0">
           {/* Admin / Staff Portal Button */}
           {isStaff && (
             <Link
               to={isAdmin ? "/admin" : "/admin/products"}
-              className="btn-outline hidden h-10 px-3 text-xs font-semibold gap-1.5 md:inline-flex"
+              className="btn-outline hidden h-10 px-2 text-xs font-semibold gap-1 md:inline-flex"
               title="Store Management Portal"
             >
               <Icon name="chart" className="h-4 w-4 text-brand" />
@@ -79,15 +142,12 @@ export default function Header() {
             <div className="relative">
               <button
                 onClick={() => setUserDropdown(!userDropdown)}
-                className="btn-outline h-10 px-2.5 text-xs font-semibold gap-1.5"
-                title="Account Profile"
+                className="btn-outline h-10 w-10 shrink-0 justify-center px-0"
+                title={`${user.name} (${user.role})`}
+                aria-label={`Open account menu for ${user.name}`}
               >
                 <span className="grid h-6 w-6 place-items-center rounded-full bg-brand/10 text-brand text-[11px] font-bold">
                   {user.name.charAt(0).toUpperCase()}
-                </span>
-                <span className="hidden xl:inline max-w-[80px] truncate">{user.name}</span>
-                <span className="rounded bg-brand/10 px-1 py-0.2 text-[9px] font-bold uppercase text-brand">
-                  {user.role}
                 </span>
               </button>
 
@@ -123,6 +183,7 @@ export default function Header() {
                       onClick={() => {
                         logout();
                         setUserDropdown(false);
+                        navigate("/");
                       }}
                       className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40"
                     >
@@ -172,7 +233,7 @@ export default function Header() {
       </div>
       {menu && (
         <div className="border-t border-line bg-card px-4 pb-4 pt-3 lg:hidden">
-          {searchForm("mb-3 sm:hidden")}
+          {searchForm("mb-3 sm:hidden", "site-search-mobile")}
           <nav className="grid gap-1" aria-label="Mobile">
             {NAV.map((n) => (
               <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => `rounded-lg px-3 py-2.5 text-sm font-medium ${isActive ? "bg-tile text-brand" : "text-ink"}`}>
@@ -215,7 +276,10 @@ export default function Header() {
                   </Link>
                 )}
                 <button
-                  onClick={logout}
+                  onClick={() => {
+                    logout();
+                    navigate("/");
+                  }}
                   className="w-full text-left text-xs font-semibold text-red-500 py-1 px-3"
                 >
                   Sign Out

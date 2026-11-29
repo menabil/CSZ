@@ -10,6 +10,24 @@ export default function FilterPanel({ q, setQ, f, onReset }) {
           <input id="filter-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search in this list" className="input pl-9" />
         </div>
       </div>
+      {f.allCategories.length > 1 && (
+        <div>
+          <div className="label">Category</div>
+          <div className="max-h-40 space-y-2 overflow-y-auto pr-1" data-lenis-prevent>
+            {f.allCategories.map((category) => (
+              <label key={category} className="flex cursor-pointer items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={f.categories.includes(category)}
+                  onChange={() => f.toggleCategory(category)}
+                  className="h-4 w-4 accent-brand"
+                />
+                {category}
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
       <div>
         <div className="label">Price range ($)</div>
         <div className="flex items-center gap-2">

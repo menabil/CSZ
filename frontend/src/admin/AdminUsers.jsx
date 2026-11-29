@@ -8,6 +8,8 @@ export default function AdminUsers() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [roleFilter, setRoleFilter] = useState("All");
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [cityFilter, setCityFilter] = useState("All");
   const [search, setSearch] = useState("");
   const [stats, setStats] = useState(null);
   const [actionMsg, setActionMsg] = useState("");
@@ -74,6 +76,11 @@ export default function AdminUsers() {
 
   const filteredUsers = users.filter((u) => {
     const matchRole = roleFilter === "All" || u.role === roleFilter;
+    const matchStatus =
+      statusFilter === "All" ||
+      (statusFilter === "Active" && u.isActive) ||
+      (statusFilter === "Inactive" && !u.isActive);
+    const matchCity = cityFilter === "All" || u.city === cityFilter;
     const term = search.toLowerCase();
     const matchSearch =
       !search ||
@@ -81,8 +88,9 @@ export default function AdminUsers() {
       u.email.toLowerCase().includes(term) ||
       (u.phone && u.phone.includes(term)) ||
       (u.city && u.city.toLowerCase().includes(term));
-    return matchRole && matchSearch;
+    return matchRole && matchStatus && matchCity && matchSearch;
   });
+  const cities = [...new Set(users.map((u) => u.city).filter(Boolean))].sort();
 
   const roleBadgeColor = (role) => {
     switch (role) {
@@ -143,32 +151,55 @@ export default function AdminUsers() {
       )}
 
       {/* Search & Filters */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap gap-1.5 rounded-xl border border-line bg-card p-1">
-          {ROLES.map((r) => (
-            <button
-              key={r}
-              onClick={() => setRoleFilter(r)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold capitalize transition ${
-                roleFilter === r
-                  ? "bg-brand text-onbrand shadow-soft"
-                  : "text-mute hover:text-ink hover:bg-tile"
-              }`}
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap gap-1.5 rounded-xl border border-line bg-card p-1">
+              {ROLES.map((r) => (
+                <button
+                  key={r}
+                  onClick={() => setRoleFilter(r)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold capitalize transition ${
+                    roleFilter === r
+                      ? "bg-brand text-onbrand shadow-soft"
+                      : "text-mute hover:text-ink hover:bg-tile"
+                  }`}
+                >
+                  {r === "All" ? "All Users" : r}
+                </button>
+              ))}
+            </div>
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="input h-10 w-auto text-xs"
+              aria-label="Filter users by account status"
             >
-              {r === "All" ? "All Users" : r}
-            </button>
-          ))}
-        </div>
+              <option value="All">All Statuses</option>
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+            <select
+              value={cityFilter}
+              onChange={(e) => setCityFilter(e.target.value)}
+              className="input h-10 w-auto text-xs"
+              aria-label="Filter users by city"
+            >
+              <option value="All">All Cities</option>
+              {cities.map((city) => <option key={city} value={city}>{city}</option>)}
+            </select>
+          </div>
 
-        <div className="relative min-w-[260px]">
-          <Icon name="search" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-mute" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by name, email, phone…"
-            className="input h-10 pl-9 text-xs"
-          />
+          <div className="relative min-w-[260px]">
+            <Icon name="search" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-mute" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search by name, email, phone…"
+              className="input h-10 pl-9 text-xs"
+            />
+          </div>
         </div>
       </div>
 

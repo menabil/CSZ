@@ -9,7 +9,13 @@ export const CATEGORIES = [
   { name: "Cases", slug: "cases" },
 ];
 
-export const categorySlug = (name) => CATEGORIES.find((c) => c.name === name)?.slug ?? "";
+export const categorySlug = (name) => {
+  const normalizedName = name?.trim().toLowerCase();
+  if (!normalizedName || normalizedName === "none") return "";
+  const category = CATEGORIES.find((item) => item.name.toLowerCase() === normalizedName);
+  if (category) return category.slug;
+  return normalizedName.replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+};
 
 export const SORT_OPTIONS = [
   { value: "featured", label: "Featured" },

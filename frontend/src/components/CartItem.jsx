@@ -6,7 +6,7 @@ import { money } from "../utils/format";
 export default function CartItem({ item, setQty, remove }) {
   return (
     <div className="flex gap-3 border-b border-line py-4">
-      <img src={item.image || categoryImages[item.category]} alt="" className="h-16 w-16 shrink-0 rounded-lg bg-tile object-contain p-1" />
+      <img src={item.image || categoryImages[item.category] || categoryImages["Processors"]} alt="" className="h-16 w-16 shrink-0 rounded-lg bg-tile object-contain p-1" />
       <div className="min-w-0 flex-1">
         <Link to={`/product/${item.id}`} className="text-sm font-semibold leading-snug hover:text-brand">{item.name}</Link>
         <div className="text-sm text-mute">{money(item.price)}</div>

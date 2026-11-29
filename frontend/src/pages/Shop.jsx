@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useStore } from "../context/StoreContext";
-import { CATEGORIES, SORT_OPTIONS } from "../data/categories";
+import { CATEGORIES, SORT_OPTIONS, categorySlug } from "../data/categories";
 import useProductFilter from "../hooks/useProductFilter";
 import FilterPanel from "../components/FilterPanel";
 import ProductGrid from "../components/ProductGrid";
@@ -17,13 +17,22 @@ export default function Shop() {
 function ShopView({ slug }) {
   const { products, pcBuild, selectBuildPart } = useStore();
   const navigate = useNavigate();
-  const category = CATEGORIES.find((c) => c.slug === slug);
+  const category = useMemo(() => {
+    if (!slug) return null;
+    const predefined = CATEGORIES.find((item) => item.slug === slug);
+    if (predefined) return predefined;
+    const product = products.find((item) => categorySlug(item.category) === slug);
+    return product ? { name: product.category, slug } : null;
+  }, [slug, products]);
   const [params, setParams] = useSearchParams();
   const q = params.get("q") || "";
   const builderSlot = params.get("builder") || "";
   const [showFilters, setShowFilters] = useState(false);
 
-  const base = useMemo(() => (category ? products.filter((p) => p.category === category.name) : products), [category, products]);
+  const base = useMemo(
+    () => (category ? products.filter((p) => categorySlug(p.category) === category.slug) : products),
+    [category, products]
+  );
   const f = useProductFilter(base, q);
 
   if (slug && !category) return <NotFound />;

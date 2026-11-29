@@ -9,11 +9,20 @@ const STATUSES = ["All", "Pending", "Processing", "Shipped", "Delivered", "Cance
 export default function AdminOrders() {
   const { orders, updateOrderStatus, deleteOrder } = useStore();
   const [filterStatus, setFilterStatus] = useState("All");
+  const [paymentFilter, setPaymentFilter] = useState("All");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
   const [search, setSearch] = useState("");
   const [selectedOrder, setSelectedOrder] = useState(null);
 
   const filteredOrders = orders.filter((o) => {
     const matchesStatus = filterStatus === "All" || o.status === filterStatus;
+    const matchesPayment = paymentFilter === "All" || o.payment === paymentFilter;
+    const parsedDate = o.createdAt ? new Date(o.createdAt) : null;
+    const orderDay = parsedDate && !Number.isNaN(parsedDate.getTime())
+      ? `${parsedDate.getFullYear()}-${String(parsedDate.getMonth() + 1).padStart(2, "0")}-${String(parsedDate.getDate()).padStart(2, "0")}`
+      : "";
+    const matchesDate = (!dateFrom || orderDay >= dateFrom) && (!dateTo || orderDay <= dateTo);
     const term = search.toLowerCase();
     const matchesSearch =
       !search ||
@@ -23,7 +32,7 @@ export default function AdminOrders() {
       o.customer?.city?.toLowerCase().includes(term) ||
       o.customer?.email?.toLowerCase().includes(term) ||
       o.items?.some((i) => i.name.toLowerCase().includes(term));
-    return matchesStatus && matchesSearch;
+    return matchesStatus && matchesPayment && matchesDate && matchesSearch;
   });
 
   const statusColor = (status) => {
@@ -70,7 +79,8 @@ export default function AdminOrders() {
       </div>
 
       {/* Controls: Search & Status Filters */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         {/* Status Filter Tabs */}
         <div className="flex flex-wrap gap-1.5 rounded-xl border border-line bg-card p-1">
           {STATUSES.map((st) => (
@@ -103,6 +113,40 @@ export default function AdminOrders() {
             placeholder="Search by ID, name, phone, item…"
             className="input h-10 pl-9 text-xs"
           />
+        </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={paymentFilter}
+            onChange={(e) => setPaymentFilter(e.target.value)}
+            className="input h-9 w-auto text-xs"
+            aria-label="Filter orders by payment method"
+          >
+            <option value="All">All Payment Methods</option>
+            <option value="cod">Cash on delivery</option>
+            <option value="bkash">bKash</option>
+            <option value="card">Card</option>
+          </select>
+          <label className="flex items-center gap-2 text-xs text-mute">
+            From
+            <input
+              type="date"
+              value={dateFrom}
+              onChange={(e) => setDateFrom(e.target.value)}
+              className="input h-9 w-auto text-xs"
+              aria-label="Orders from date"
+            />
+          </label>
+          <label className="flex items-center gap-2 text-xs text-mute">
+            To
+            <input
+              type="date"
+              value={dateTo}
+              onChange={(e) => setDateTo(e.target.value)}
+              className="input h-9 w-auto text-xs"
+              aria-label="Orders to date"
+            />
+          </label>
         </div>
       </div>
 
@@ -300,7 +344,7 @@ export default function AdminOrders() {
                 {selectedOrder.items?.map((item, idx) => (
                   <li key={idx} className="flex items-center gap-3 p-3">
                     <img
-                      src={item.image || categoryImages[item.category]}
+                      src={item.image || categoryImages[item.category] || categoryImages["Processors"]}
                       alt=""
                       className="h-12 w-12 rounded-lg bg-tile object-contain p-1"
                     />
