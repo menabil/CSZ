@@ -109,7 +109,7 @@ const getProductById = async (req, res, next) => {
 // @access  Private / Moderator or Admin ("modarator product add korte parbe")
 const createProduct = async (req, res, next) => {
   try {
-    const { name, category, brand, spec, price, oldPrice, stock, badge, image } = req.body;
+    const { name, category, brand, spec, description, price, oldPrice, stock, badge, image } = req.body;
 
     if (!name || !category || !brand || !spec || price === undefined) {
       return res.status(400).json({
@@ -123,6 +123,7 @@ const createProduct = async (req, res, next) => {
       category: category.trim(),
       brand: brand.trim(),
       spec: spec.trim(),
+      description: description ? description.trim() : "",
       price: Number(price),
       oldPrice: oldPrice ? Number(oldPrice) : null,
       stock: stock !== undefined ? Math.max(0, parseInt(stock, 10)) : 0,
@@ -146,7 +147,7 @@ const createProduct = async (req, res, next) => {
 // @access  Private / Moderator or Admin
 const updateProduct = async (req, res, next) => {
   try {
-    const { name, category, brand, spec, price, oldPrice, stock, badge, image } = req.body;
+    const { name, category, brand, spec, description, price, oldPrice, stock, badge, image } = req.body;
 
     const product = await Product.findById(req.params.id);
     if (!product) {
@@ -160,6 +161,7 @@ const updateProduct = async (req, res, next) => {
     if (category) product.category = category.trim();
     if (brand) product.brand = brand.trim();
     if (spec) product.spec = spec.trim();
+    if (description !== undefined) product.description = description.trim();
     if (price !== undefined) product.price = Number(price);
     if (oldPrice !== undefined) product.oldPrice = oldPrice ? Number(oldPrice) : null;
     if (stock !== undefined) product.stock = Math.max(0, parseInt(stock, 10));

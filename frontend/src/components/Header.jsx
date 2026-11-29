@@ -101,6 +101,14 @@ export default function Header() {
                     </div>
                   </div>
                   <div className="py-1 text-xs">
+                    <Link
+                      to="/account"
+                      onClick={() => setUserDropdown(false)}
+                      className="flex items-center gap-2 rounded-lg px-3 py-2 font-medium hover:bg-tile"
+                    >
+                      <Icon name="user" className="h-4 w-4" />
+                      <span>My Account</span>
+                    </Link>
                     {isStaff && (
                       <Link
                         to="/admin"
@@ -190,6 +198,13 @@ export default function Header() {
                     {user.role}
                   </span>
                 </div>
+                <Link
+                  to="/account"
+                  className="flex items-center gap-2 rounded-lg bg-brand/10 px-3 py-2 text-xs font-semibold text-brand"
+                >
+                  <Icon name="user" className="h-4 w-4" />
+                  <span>My Account</span>
+                </Link>
                 {isStaff && (
                   <Link
                     to="/admin"

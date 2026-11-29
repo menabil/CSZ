@@ -1,13 +1,31 @@
 import { createContext, useContext, useEffect, useMemo, useState, useCallback } from "react";
 import initialProducts from "../data/products";
 import { api } from "../services/api";
+import { useAuth } from "./AuthContext";
 
 const StoreContext = createContext(null);
 
 export function StoreProvider({ children }) {
+  const { user } = useAuth();
   const [products, setProducts] = useState(initialProducts);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [favoriteLists, setFavoriteLists] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("csz-favorites") || "{}");
+      return saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
+    } catch {
+      return {};
+    }
+  });
+  const favoriteOwner = String(user?._id || user?.id || "guest");
+  const favoriteIds = Array.isArray(favoriteLists[favoriteOwner])
+    ? favoriteLists[favoriteOwner]
+    : [];
+  const favoriteProducts = useMemo(
+    () => products.filter((p) => favoriteIds.includes(String(p._id || p.id))),
+    [products, favoriteIds]
+  );
   const [pcBuild, setPcBuild] = useState(() => {
     try {
       const saved = localStorage.getItem("csz-pc-build");
@@ -24,6 +42,27 @@ export function StoreProvider({ children }) {
       // ignore storage errors
     }
   }, [pcBuild]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("csz-favorites", JSON.stringify(favoriteLists));
+    } catch {
+      // ignore storage errors
+    }
+  }, [favoriteLists]);
+
+  const toggleFavorite = useCallback((product) => {
+    const productId = String(product?._id || product?.id || "");
+    if (!productId) return;
+
+    setFavoriteLists((prev) => {
+      const current = Array.isArray(prev[favoriteOwner]) ? prev[favoriteOwner] : [];
+      const next = current.includes(productId)
+        ? current.filter((id) => id !== productId)
+        : [...current, productId];
+      return { ...prev, [favoriteOwner]: next };
+    });
+  }, [favoriteOwner]);
 
   const selectBuildPart = useCallback((slotKey, product) => {
     setPcBuild((prev) => ({ ...prev, [slotKey]: product }));
@@ -288,6 +327,9 @@ export function StoreProvider({ children }) {
     fetchProducts,
     fetchOrders,
     stats,
+    favoriteIds,
+    favoriteProducts,
+    toggleFavorite,
     pcBuild,
     selectBuildPart,
     removeBuildPart,

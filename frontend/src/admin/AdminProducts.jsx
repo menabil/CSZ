@@ -21,6 +21,7 @@ export default function AdminProducts() {
     category: "None",
     brand: "",
     spec: "",
+    description: "",
     price: "",
     oldPrice: "",
     percentOff: "",
@@ -51,6 +52,7 @@ export default function AdminProducts() {
       category: "None",
       brand: "",
       spec: "",
+      description: "",
       price: "",
       oldPrice: "",
       percentOff: "",
@@ -69,6 +71,7 @@ export default function AdminProducts() {
       category: p.category,
       brand: p.brand,
       spec: p.spec,
+      description: p.description || "",
       price: String(p.price),
       oldPrice: p.oldPrice ? String(p.oldPrice) : "",
       percentOff: p.oldPrice && p.price ? String(Math.round((1 - p.price / p.oldPrice) * 100)) : "",
@@ -126,6 +129,7 @@ export default function AdminProducts() {
       category: form.category,
       brand: form.brand || "Generic",
       spec: form.spec || "Hardware component",
+      description: form.description,
       price: finalPrice,
       oldPrice: finalOldPrice,
       stock: Number(form.stock),
@@ -428,6 +432,17 @@ export default function AdminProducts() {
                   onChange={(e) => setForm({ ...form, spec: e.target.value })}
                   placeholder="e.g. 24 cores · 32 threads · LGA1700"
                   className="input"
+                />
+              </div>
+
+              <div>
+                <label className="label">Full Description</label>
+                <textarea
+                  rows={5}
+                  value={form.description}
+                  onChange={(e) => setForm({ ...form, description: e.target.value })}
+                  placeholder="Enter the complete product description"
+                  className="input h-auto resize-y py-2.5"
                 />
               </div>
 

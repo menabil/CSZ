@@ -7,7 +7,7 @@ import psu from "./psu.svg";
 import cooler from "./cooler.svg";
 import pcCase from "./case.svg";
 
-export { default as logo } from "./logo.svg";
+export const logo = "/logo.jfif";
 export { default as hero } from "./hero.svg";
 
 // Category name -> image. Replace these with real product photos when you have them.

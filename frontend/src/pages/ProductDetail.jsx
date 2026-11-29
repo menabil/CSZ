@@ -24,7 +24,9 @@ export default function ProductDetail() {
   );
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (window.location.hash !== "#reviews") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   }, [id]);
 
   useEffect(() => {
@@ -71,6 +73,15 @@ function Detail({ p, allProducts }) {
   const [comment, setComment] = useState("");
   const [submittingReview, setSubmittingReview] = useState(false);
   const [reviewMsg, setReviewMsg] = useState({ type: "", text: "" });
+
+  useEffect(() => {
+    if (window.location.hash === "#reviews") {
+      const frame = window.requestAnimationFrame(() => {
+        document.getElementById("reviews")?.scrollIntoView({ behavior: "smooth" });
+      });
+      return () => window.cancelAnimationFrame(frame);
+    }
+  }, []);
 
   const productId = p._id || p.id;
   const out = p.stock === 0;
@@ -208,8 +219,6 @@ function Detail({ p, allProducts }) {
             )}
           </div>
 
-          <p className="mt-4 leading-relaxed text-mute">{describe(p)}</p>
-
           {features(p).length > 0 && (
             <ul className="mt-4 space-y-2 text-sm">
               {features(p).map((s) => (
@@ -265,6 +274,18 @@ function Detail({ p, allProducts }) {
           </dl>
         </div>
       </div>
+
+      <section
+        aria-labelledby="product-description-heading"
+        className="mt-12 rounded-2xl border border-line bg-card p-6 sm:p-8"
+      >
+        <h2 id="product-description-heading" className="text-2xl font-bold tracking-tight">
+          Product Description
+        </h2>
+        <p className="mt-4 whitespace-pre-line leading-relaxed text-mute">
+          {p.description?.trim() || describe(p)}
+        </p>
+      </section>
 
       {/* Customer Reviews Section */}
       <section id="reviews" className="mt-16 border-t border-line pt-12">

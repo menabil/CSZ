@@ -16,6 +16,7 @@ import Checkout from "./pages/Checkout";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
 import BuildPC from "./pages/BuildPC";
+import AccountDashboard from "./pages/AccountDashboard";
 import NotFound from "./pages/NotFound";
 import AdminLayout from "./admin/AdminLayout";
 import AdminDashboard from "./admin/AdminDashboard";
@@ -43,6 +44,14 @@ export default function App() {
                     <Route path="build-pc" element={<BuildPC />} />
                     <Route path="product/:id" element={<ProductDetail />} />
                     <Route path="checkout" element={<Checkout />} />
+                    <Route
+                      path="account"
+                      element={
+                        <ProtectedRoute>
+                          <AccountDashboard />
+                        </ProtectedRoute>
+                      }
+                    />
                     <Route path="about" element={<About />} />
                     <Route path="contact" element={<Contact />} />
                     <Route path="*" element={<NotFound />} />
