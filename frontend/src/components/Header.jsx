@@ -136,11 +136,27 @@ export default function Header() {
           )}
 
           <ThemeToggle />
-          <button onClick={openCart} className="btn-primary h-10 px-3 text-sm sm:px-4" aria-label={`Open cart, ${count} items`}>
-            <Icon name="cart" />
-            <span className="hidden sm:inline">Cart</span>
-            <span className="grid h-5 min-w-5 place-items-center rounded-full bg-onbrand px-1 text-xs font-bold text-brand">{count}</span>
+          <button
+            onClick={openCart}
+            className="btn-outline relative h-10 w-10 px-0"
+            aria-label={`Open cart, ${count} items`}
+            title="Shopping Cart"
+          >
+            <Icon name="cart" className="h-[18px] w-[18px]" />
+            {count > 0 && (
+              <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-[10px] font-bold text-onbrand shadow-sm">
+                {count}
+              </span>
+            )}
           </button>
+          <Link
+            to="/build-pc"
+            className="btn-primary h-10 px-3 text-xs font-semibold sm:px-4 sm:text-sm gap-1.5"
+          >
+            <Icon name="chip" className="h-4 w-4" />
+            <span className="hidden sm:inline">Build PC</span>
+            <span className="sm:hidden">PC</span>
+          </Link>
           <button onClick={() => setMenu(!menu)} className="btn-outline h-10 w-10 px-0 lg:hidden" aria-label="Menu" aria-expanded={menu}>
             <Icon name={menu ? "x" : "menu"} />
           </button>
@@ -155,6 +171,10 @@ export default function Header() {
                 {n.label}
               </NavLink>
             ))}
+            <NavLink to="/build-pc" className={({ isActive }) => `rounded-lg px-3 py-2.5 text-sm font-medium flex items-center gap-2 ${isActive ? "bg-tile text-brand" : "text-ink"}`}>
+              <Icon name="chip" className="h-4 w-4 text-brand" />
+              <span>Build PC</span>
+            </NavLink>
           </nav>
 
           {/* User Section in Mobile Menu */}
