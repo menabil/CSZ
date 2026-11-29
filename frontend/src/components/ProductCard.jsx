@@ -15,7 +15,7 @@ export default function ProductCard({ product: p }) {
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-card transition hover:-translate-y-1 hover:shadow-lift">
       <div className="relative aspect-[4/3] bg-tile">
         <Link to={`/product/${p.id}`} aria-label={`View ${p.name}`}>
-          <img src={categoryImages[p.category]} alt={p.name} loading="lazy" className={`h-full w-full object-contain p-5 transition duration-300 group-hover:scale-105 ${out ? "opacity-50 grayscale" : ""}`} />
+          <img src={p.image || categoryImages[p.category]} alt={p.name} loading="lazy" className={`h-full w-full object-contain p-5 transition duration-300 group-hover:scale-105 ${out ? "opacity-50 grayscale" : ""}`} />
         </Link>
         {(p.badge || p.oldPrice) && (
           <span className="absolute left-3 top-3 rounded-md bg-accent px-2 py-1 text-xs font-semibold text-white">

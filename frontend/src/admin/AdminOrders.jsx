@@ -300,7 +300,7 @@ export default function AdminOrders() {
                 {selectedOrder.items?.map((item, idx) => (
                   <li key={idx} className="flex items-center gap-3 p-3">
                     <img
-                      src={categoryImages[item.category]}
+                      src={item.image || categoryImages[item.category]}
                       alt=""
                       className="h-12 w-12 rounded-lg bg-tile object-contain p-1"
                     />

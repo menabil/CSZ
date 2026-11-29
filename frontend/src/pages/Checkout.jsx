@@ -173,7 +173,7 @@ export default function Checkout() {
           <ul className="mt-4 divide-y divide-line">
             {items.map((i) => (
               <li key={i.id} className="flex items-center gap-3 py-3">
-                <img src={categoryImages[i.category]} alt="" className="h-14 w-14 rounded-lg bg-tile object-contain p-1" />
+                <img src={i.image || categoryImages[i.category]} alt="" className="h-14 w-14 rounded-lg bg-tile object-contain p-1" />
                 <div className="min-w-0 flex-1 text-sm"><div className="font-medium leading-snug">{i.name}</div><div className="text-mute">Qty {i.qty}</div></div>
                 <div className="text-sm font-semibold">{money(i.price * i.qty)}</div>
               </li>

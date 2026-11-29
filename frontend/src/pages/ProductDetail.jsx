@@ -35,7 +35,7 @@ function Detail({ p, allProducts }) {
 
       <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-12">
         <div className="relative grid aspect-square place-items-center rounded-3xl bg-tile">
-          <img src={categoryImages[p.category]} alt={p.name} className={`w-4/5 ${out ? "opacity-50 grayscale" : ""}`} />
+          <img src={p.image || categoryImages[p.category]} alt={p.name} className={`w-4/5 ${out ? "opacity-50 grayscale" : ""}`} />
           {p.oldPrice && <span className="absolute left-4 top-4 rounded-md bg-accent px-2.5 py-1 text-sm font-semibold text-white">Save {money(p.oldPrice - p.price)}</span>}
         </div>
 
