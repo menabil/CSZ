@@ -67,6 +67,14 @@ function Detail({ p, allProducts }) {
   const { user, isAuthenticated, openAuthModal } = useAuth();
   const navigate = useNavigate();
 
+  const fallbackImage = categoryImages[p.category] || categoryImages["Processors"];
+  const galleryImages = [...new Set([
+    ...(p.image ? [p.image] : []),
+    ...(Array.isArray(p.images) ? p.images : []),
+  ].filter((image) => typeof image === "string" && image.trim()))].slice(0, 6);
+  if (!galleryImages.length) galleryImages.push(p.image || fallbackImage);
+  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [thumbnailOffset, setThumbnailOffset] = useState(0);
   const [qty, setQty] = useState(1);
   const [rating, setRating] = useState(5);
   const [hoverRating, setHoverRating] = useState(0);
@@ -91,6 +99,19 @@ function Detail({ p, allProducts }) {
     p.oldPrice && p.oldPrice > p.price
       ? Math.round((1 - p.price / p.oldPrice) * 100)
       : 0;
+  const selectGalleryImage = (index) => {
+    setSelectedImageIndex(index);
+    setThumbnailOffset((current) => {
+      if (index < current) return index;
+      if (index >= current + 4) return index - 3;
+      return current;
+    });
+  };
+  const moveGalleryImage = (direction) => {
+    const nextIndex = (selectedImageIndex + direction + galleryImages.length) % galleryImages.length;
+    selectGalleryImage(nextIndex);
+  };
+  const maxThumbnailOffset = Math.max(0, galleryImages.length - 4);
 
   // Related products: prioritize same category, then fill up to 4 with other items
   const others = (allProducts || []).filter(
@@ -162,21 +183,85 @@ function Detail({ p, allProducts }) {
 
       {/* Main Product Details */}
       <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-12">
-        <div className="relative grid aspect-square place-items-center overflow-hidden rounded-3xl border border-line bg-tile p-6">
-          <img
-            src={p.image || categoryImages[p.category] || categoryImages["Processors"]}
-            alt={p.name}
-            className={`max-h-full w-4/5 object-contain ${out ? "opacity-50 grayscale" : ""}`}
-          />
-          {p.oldPrice && p.oldPrice > p.price && (
-            <span className="absolute left-4 top-4 rounded-md bg-accent px-2.5 py-1 text-sm font-semibold text-white">
-              Save {money(p.oldPrice - p.price)} ({discountPct}% OFF)
-            </span>
-          )}
-          {!p.oldPrice && p.badge && (
-            <span className="absolute left-4 top-4 rounded-md bg-brand px-2.5 py-1 text-sm font-semibold text-onbrand">
-              {p.badge}
-            </span>
+        <div>
+          <div className="relative grid aspect-square place-items-center overflow-hidden rounded-3xl border border-line bg-tile p-6">
+            <img
+              src={galleryImages[selectedImageIndex]}
+              alt={`${p.name} - image ${selectedImageIndex + 1}`}
+              className={`max-h-full w-4/5 object-contain ${out ? "opacity-50 grayscale" : ""}`}
+            />
+            {p.oldPrice && p.oldPrice > p.price && (
+              <span className="absolute left-4 top-4 rounded-md bg-accent px-2.5 py-1 text-sm font-semibold text-white">
+                Save {money(p.oldPrice - p.price)} ({discountPct}% OFF)
+              </span>
+            )}
+            {!p.oldPrice && p.badge && (
+              <span className="absolute left-4 top-4 rounded-md bg-brand px-2.5 py-1 text-sm font-semibold text-onbrand">
+                {p.badge}
+              </span>
+            )}
+            {galleryImages.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => moveGalleryImage(-1)}
+                  aria-label="Show previous product image"
+                  className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-card/90 text-ink shadow-soft hover:bg-card"
+                >
+                  <Icon name="left" className="h-5 w-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => moveGalleryImage(1)}
+                  aria-label="Show next product image"
+                  className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-card/90 text-ink shadow-soft hover:bg-card"
+                >
+                  <Icon name="right" className="h-5 w-5" />
+                </button>
+                <span className="absolute bottom-3 right-3 rounded-full bg-card/90 px-2.5 py-1 text-xs font-semibold text-ink">
+                  {selectedImageIndex + 1} / {galleryImages.length}
+                </span>
+              </>
+            )}
+          </div>
+          {galleryImages.length > 1 && (
+            <div className="mt-3 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setThumbnailOffset((offset) => Math.max(0, offset - 1))}
+                disabled={thumbnailOffset === 0}
+                aria-label="Show previous image previews"
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line text-ink disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <Icon name="left" className="h-4 w-4" />
+              </button>
+              <div className="grid min-w-0 flex-1 grid-cols-4 gap-2">
+                {galleryImages.slice(thumbnailOffset, thumbnailOffset + 4).map((image, visibleIndex) => {
+                  const imageIndex = thumbnailOffset + visibleIndex;
+                  return (
+                    <button
+                      key={`${image}-${imageIndex}`}
+                      type="button"
+                      onClick={() => selectGalleryImage(imageIndex)}
+                      aria-label={`Show product image ${imageIndex + 1}`}
+                      aria-pressed={selectedImageIndex === imageIndex}
+                      className={`aspect-square overflow-hidden rounded-xl border bg-tile p-1 ${selectedImageIndex === imageIndex ? "border-brand ring-2 ring-brand/20" : "border-line"}`}
+                    >
+                      <img src={image} alt="" className="h-full w-full object-contain" />
+                    </button>
+                  );
+                })}
+              </div>
+              <button
+                type="button"
+                onClick={() => setThumbnailOffset((offset) => Math.min(maxThumbnailOffset, offset + 1))}
+                disabled={thumbnailOffset >= maxThumbnailOffset}
+                aria-label="Show next image previews"
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line text-ink disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <Icon name="right" className="h-4 w-4" />
+              </button>
+            </div>
           )}
         </div>
 

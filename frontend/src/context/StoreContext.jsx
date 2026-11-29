@@ -6,7 +6,7 @@ import { useAuth } from "./AuthContext";
 const StoreContext = createContext(null);
 
 export function StoreProvider({ children }) {
-  const { user } = useAuth();
+  const { user, isAuthenticated, openAuthModal } = useAuth();
   const [products, setProducts] = useState(initialProducts);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -52,6 +52,11 @@ export function StoreProvider({ children }) {
   }, [favoriteLists]);
 
   const toggleFavorite = useCallback((product) => {
+    if (!isAuthenticated) {
+      openAuthModal("login");
+      return;
+    }
+
     const productId = String(product?._id || product?.id || "");
     if (!productId) return;
 
@@ -62,7 +67,7 @@ export function StoreProvider({ children }) {
         : [...current, productId];
       return { ...prev, [favoriteOwner]: next };
     });
-  }, [favoriteOwner]);
+  }, [favoriteOwner, isAuthenticated, openAuthModal]);
 
   const selectBuildPart = useCallback((slotKey, product) => {
     setPcBuild((prev) => ({ ...prev, [slotKey]: product }));
@@ -214,12 +219,11 @@ export function StoreProvider({ children }) {
         );
         return res.product;
       }
+      throw new Error(res?.message || "Failed to update product");
     } catch (err) {
       console.warn("API update product error:", err.message);
+      throw err;
     }
-    setProducts((prev) =>
-      prev.map((p) => (p.id === productId || p._id === productId ? { ...p, ...updates } : p))
-    );
   };
 
   // Add a new product (Moderator or Admin)
@@ -231,21 +235,11 @@ export function StoreProvider({ children }) {
         setProducts((prev) => [added, ...prev]);
         return added;
       }
+      throw new Error(res?.message || "Failed to create product");
     } catch (err) {
       console.warn("API create product error:", err.message);
+      throw err;
     }
-    const localId = `p-${Date.now()}`;
-    const localProduct = {
-      id: localId,
-      rating: 5.0,
-      reviews: 0,
-      badge: "New",
-      ...productData,
-      price: Number(productData.price) || 0,
-      stock: Number(productData.stock) || 0,
-    };
-    setProducts((prev) => [localProduct, ...prev]);
-    return localProduct;
   };
 
   // Delete a product

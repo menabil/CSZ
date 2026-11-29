@@ -15,7 +15,7 @@ export default function Home() {
       <Features />
       <section className="container-x py-6">
         <SectionHeading title="Shop by category" to="/categories" linkText="All categories" />
-        <CategoryGrid />
+        <CategoryGrid limit={4} />
       </section>
       <section className="container-x py-10">
         <SectionHeading title="Hot deals" to="/shop" />

@@ -1,5 +1,14 @@
 const Product = require("../models/productModel");
 
+const normalizeProductImages = (image, images) => {
+  const imageUrls = [];
+  if (typeof image === "string" && image.trim()) imageUrls.push(image.trim());
+  if (Array.isArray(images)) {
+    imageUrls.push(...images.filter((url) => typeof url === "string" && url.trim()).map((url) => url.trim()));
+  }
+  return [...new Set(imageUrls)];
+};
+
 // Default initial catalog if database is empty
 const INITIAL_PRODUCTS_SEED = [
   { name: "Ryzen 7 7800X3D", category: "Processors", brand: "AMD", spec: "8 cores · 16 threads · AM5", price: 389, oldPrice: 449, stock: 12, rating: 4.9, reviews: 312, badge: "Best seller" },
@@ -110,12 +119,27 @@ const getProductById = async (req, res, next) => {
 // @access  Private / Moderator or Admin ("modarator product add korte parbe")
 const createProduct = async (req, res, next) => {
   try {
-    const { name, category, brand, spec, description, price, oldPrice, stock, badge, image } = req.body;
+    const { name, category, brand, spec, description, price, oldPrice, stock, badge, image, images } = req.body;
 
     if (!name || !category || !brand || !spec || price === undefined) {
       return res.status(400).json({
         success: false,
         message: "Please provide product name, category, brand, spec, and price",
+      });
+    }
+
+    if (images !== undefined && !Array.isArray(images)) {
+      return res.status(400).json({
+        success: false,
+        message: "Product images must be provided as a list",
+      });
+    }
+
+    const productImages = normalizeProductImages(image, images);
+    if (productImages.length > 6) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide no more than 6 product images",
       });
     }
 
@@ -129,7 +153,8 @@ const createProduct = async (req, res, next) => {
       oldPrice: oldPrice ? Number(oldPrice) : null,
       stock: stock !== undefined ? Math.max(0, parseInt(stock, 10)) : 0,
       badge: badge ? badge.trim() : "",
-      image: image || "",
+      image: productImages[0] || "",
+      images: productImages.slice(1),
       createdBy: req.user._id,
     });
 
@@ -148,7 +173,24 @@ const createProduct = async (req, res, next) => {
 // @access  Private / Moderator or Admin
 const updateProduct = async (req, res, next) => {
   try {
-    const { name, category, brand, spec, description, price, oldPrice, stock, badge, image } = req.body;
+    const { name, category, brand, spec, description, price, oldPrice, stock, badge, image, images } = req.body;
+
+    if (images !== undefined && !Array.isArray(images)) {
+      return res.status(400).json({
+        success: false,
+        message: "Product images must be provided as a list",
+      });
+    }
+
+    const productImages = images !== undefined || image !== undefined
+      ? normalizeProductImages(image, images)
+      : null;
+    if (productImages && productImages.length > 6) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide no more than 6 product images",
+      });
+    }
 
     const product = await Product.findById(req.params.id);
     if (!product) {
@@ -167,7 +209,10 @@ const updateProduct = async (req, res, next) => {
     if (oldPrice !== undefined) product.oldPrice = oldPrice ? Number(oldPrice) : null;
     if (stock !== undefined) product.stock = Math.max(0, parseInt(stock, 10));
     if (badge !== undefined) product.badge = badge ? badge.trim() : "";
-    if (image !== undefined) product.image = image;
+    if (productImages) {
+      product.image = productImages[0] || "";
+      product.images = productImages.slice(1);
+    }
 
     await product.save();
 

@@ -6,6 +6,31 @@ import { categoryImages } from "../assets/images";
 import { money } from "../utils/format";
 import { api } from "../services/api";
 
+const optimizeProductImage = async (file) => {
+  if (file.type === "image/svg+xml" || typeof createImageBitmap !== "function") return file;
+
+  const bitmap = await createImageBitmap(file);
+  try {
+    const scale = Math.min(1, 1000 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+
+    const blob = await new Promise((resolve, reject) => {
+      canvas.toBlob(
+        (result) => result ? resolve(result) : reject(new Error("Could not optimize the selected image")),
+        "image/webp",
+        0.76
+      );
+    });
+
+    return new File([blob], file.name.replace(/\.[^.]+$/, ".webp"), { type: "image/webp" });
+  } finally {
+    bitmap.close();
+  }
+};
+
 export default function AdminProducts() {
   const { products, updateProductStock, updateProduct, addProduct, deleteProduct } = useStore();
   const [search, setSearch] = useState("");
@@ -18,6 +43,7 @@ export default function AdminProducts() {
   const [isAdding, setIsAdding] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
+  const [saveError, setSaveError] = useState("");
 
   const [form, setForm] = useState({
     name: "",
@@ -31,6 +57,7 @@ export default function AdminProducts() {
     stock: "10",
     badge: "",
     image: "",
+    images: [],
   });
 
   const filtered = products.filter((p) => {
@@ -73,8 +100,10 @@ export default function AdminProducts() {
       stock: "15",
       badge: "New",
       image: "",
+      images: [],
     });
     setUploadError("");
+    setSaveError("");
     setIsAdding(true);
   };
 
@@ -91,17 +120,25 @@ export default function AdminProducts() {
       percentOff: p.oldPrice && p.price ? String(Math.round((1 - p.price / p.oldPrice) * 100)) : "",
       stock: String(p.stock),
       badge: p.badge || "",
-      image: p.image || "",
+      image: p.image || p.images?.[0] || "",
+      images: [...new Set([p.image, ...(Array.isArray(p.images) ? p.images : [])].filter(Boolean))].slice(0, 6),
     });
     setUploadError("");
+    setSaveError("");
   };
 
   const handleImageFileChange = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(e.target.files || []);
+    e.target.value = "";
+    if (!files.length) return;
 
-    if (!file.type.startsWith("image/")) {
+    if (files.some((file) => !file.type.startsWith("image/"))) {
       setUploadError("Please select a valid image file (PNG, JPG, WEBP, SVG)");
+      return;
+    }
+
+    if (form.images.length + files.length > 6) {
+      setUploadError(`You can upload up to 6 images. ${form.images.length} already selected.`);
       return;
     }
 
@@ -109,14 +146,24 @@ export default function AdminProducts() {
     setUploadError("");
 
     try {
-      const res = await api.upload.uploadImage(file);
-      if (res && res.url) {
-        setForm((prev) => ({ ...prev, image: res.url }));
-      } else {
-        throw new Error(res.message || "Upload failed");
+      const preparedFiles = await Promise.all(files.map(optimizeProductImage));
+      const results = await Promise.allSettled(preparedFiles.map((file) => api.upload.uploadImage(file)));
+      const uploadedUrls = results.map((result) =>
+        result.status === "fulfilled" ? result.value?.url : null
+      ).filter(Boolean);
+      const failedCount = files.length - uploadedUrls.length;
+
+      if (uploadedUrls.length) {
+        setForm((prev) => {
+          const images = [...prev.images, ...uploadedUrls].slice(0, 6);
+          return { ...prev, images, image: images[0] || "" };
+        });
+      }
+      if (failedCount) {
+        setUploadError(`${uploadedUrls.length} image(s) uploaded; ${failedCount} failed. Please retry the failed upload(s).`);
       }
     } catch (err) {
-      setUploadError(err.message || "Failed to upload image to Cloudinary");
+      setUploadError(err.message || "Failed to upload images to Cloudinary");
     } finally {
       setUploading(false);
     }
@@ -125,6 +172,7 @@ export default function AdminProducts() {
   const handleSave = async (e) => {
     e.preventDefault();
     if (!form.name.trim() || !form.price || !form.category.trim()) return;
+    setSaveError("");
 
     // Calculate prices based on percent off
     const enteredPrice = Number(form.price);
@@ -150,15 +198,20 @@ export default function AdminProducts() {
       oldPrice: finalOldPrice,
       stock: Number(form.stock),
       badge: form.badge || null,
-      image: form.image || "",
+      image: form.images[0] || "",
+      images: form.images.slice(1, 6),
     };
 
-    if (editingProduct) {
-      await updateProduct(editingProduct._id || editingProduct.id, productData);
-      setEditingProduct(null);
-    } else {
-      await addProduct(productData);
-      setIsAdding(false);
+    try {
+      if (editingProduct) {
+        await updateProduct(editingProduct._id || editingProduct.id, productData);
+        setEditingProduct(null);
+      } else {
+        await addProduct(productData);
+        setIsAdding(false);
+      }
+    } catch (err) {
+      setSaveError(err.message || "Could not save product. Please try again.");
     }
   };
 
@@ -394,32 +447,46 @@ export default function AdminProducts() {
             </p>
 
             <form onSubmit={handleSave} className="mt-5 space-y-4">
-              {/* Product Image & Cloudinary Uploader */}
+              {/* Product Images & Cloudinary Uploader */}
               <div className="rounded-2xl border border-line bg-tile/40 p-4">
-                <label className="label mb-2">Product Image (Cloudinary Upload)</label>
-                <div className="flex items-center gap-4">
-                  <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-line bg-card grid place-items-center">
-                    {form.image ? (
-                      <img src={form.image} alt="Preview" className="h-full w-full object-contain p-1" />
-                    ) : (
-                      <span className="text-[10px] text-mute text-center px-1">No Image</span>
-                    )}
-                  </div>
-                  <div className="flex-1 min-w-0">
+                <label className="label mb-2">Product Images (up to 6)</label>
+                <div className="space-y-3">
+                  {form.images.length > 0 && (
+                    <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+                      {form.images.map((image, index) => (
+                        <div key={`${image}-${index}`} className="relative aspect-square overflow-hidden rounded-xl border border-line bg-card">
+                          <img src={image} alt={`Product preview ${index + 1}`} className="h-full w-full object-contain p-1" />
+                          <button
+                            type="button"
+                            onClick={() => setForm((prev) => {
+                              const images = prev.images.filter((_, imageIndex) => imageIndex !== index);
+                              return { ...prev, images, image: images[0] || "" };
+                            })}
+                            aria-label={`Remove image ${index + 1}`}
+                            className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-card text-mute shadow hover:text-accent"
+                          >
+                            <Icon name="x" className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <div className="min-w-0">
                     <input
                       type="file"
                       accept="image/*"
+                      multiple
                       onChange={handleImageFileChange}
-                      disabled={uploading}
+                      disabled={uploading || form.images.length >= 6}
                       className="block w-full text-xs text-mute file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand file:text-onbrand hover:file:brightness-110 cursor-pointer"
                     />
                     <div className="mt-1 text-[11px] text-mute">
                       {uploading ? (
                         <span className="text-brand font-medium animate-pulse">
-                          Uploading to Cloudinary...
+                          Uploading images to Cloudinary...
                         </span>
                       ) : (
-                        "Uploads directly to Cloudinary CDN storage"
+                        `${form.images.length}/6 images selected. The first image is used as the main product image.`
                       )}
                     </div>
                     {uploadError && (
@@ -428,6 +495,11 @@ export default function AdminProducts() {
                   </div>
                 </div>
               </div>
+              {saveError && (
+                <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-600 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-400">
+                  {saveError}
+                </div>
+              )}
 
               <div>
                 <label className="label">Product Name</label>
