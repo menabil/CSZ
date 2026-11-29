@@ -236,6 +236,71 @@ const deleteProduct = async (req, res, next) => {
   }
 };
 
+// @desc    Add or update a product review
+// @route   POST /api/products/:id/reviews
+// @access  Private (Authenticated users)
+const addProductReview = async (req, res, next) => {
+  try {
+    const { rating, comment } = req.body;
+    const numericRating = Number(rating);
+
+    if (!numericRating || numericRating < 1 || numericRating > 5) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a valid rating between 1 and 5",
+      });
+    }
+
+    if (!comment || !comment.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Please write a review comment",
+      });
+    }
+
+    const product = await Product.findById(req.params.id);
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        message: "Product not found",
+      });
+    }
+
+    const existingIndex = product.reviewsList.findIndex(
+      (r) => String(r.user) === String(req.user._id)
+    );
+
+    if (existingIndex !== -1) {
+      product.reviewsList[existingIndex].rating = numericRating;
+      product.reviewsList[existingIndex].comment = comment.trim().slice(0, 1000);
+      product.reviewsList[existingIndex].name = req.user.name;
+    } else {
+      product.reviewsList.unshift({
+        user: req.user._id,
+        name: req.user.name,
+        rating: numericRating,
+        comment: comment.trim().slice(0, 1000),
+      });
+    }
+
+    product.reviews = product.reviewsList.length;
+    const avg =
+      product.reviewsList.reduce((acc, item) => acc + item.rating, 0) /
+      product.reviewsList.length;
+    product.rating = Number(avg.toFixed(1));
+
+    await product.save();
+
+    return res.status(201).json({
+      success: true,
+      message: existingIndex !== -1 ? "Review updated successfully" : "Review added successfully",
+      product,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getProducts,
   getProductById,
@@ -243,4 +308,5 @@ module.exports = {
   updateProduct,
   updateProductStock,
   deleteProduct,
+  addProductReview,
 };

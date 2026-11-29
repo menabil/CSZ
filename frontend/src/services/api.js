@@ -102,6 +102,11 @@ export const api = {
       request(`/products/${id}`, {
         method: "DELETE",
       }),
+    addReview: (id, reviewData) =>
+      request(`/products/${id}/reviews`, {
+        method: "POST",
+        body: JSON.stringify(reviewData),
+      }),
   },
 
   // Cloudinary Image Upload

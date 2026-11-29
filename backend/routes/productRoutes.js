@@ -7,12 +7,16 @@ const {
   updateProduct,
   updateProductStock,
   deleteProduct,
+  addProductReview,
 } = require("../controllers/productController");
 const { protect, authorize } = require("../middlewares/authMiddleware");
 
 // Public routes for product viewing
 router.get("/", getProducts);
 router.get("/:id", getProductById);
+
+// Authenticated users can submit reviews
+router.post("/:id/reviews", protect, addProductReview);
 
 // Restricted routes: Moderator & Admin can add, update, manage products ("modarator product add korte parbe")
 router.post("/", protect, authorize("admin", "moderator"), createProduct);

@@ -187,6 +187,19 @@ export function StoreProvider({ children }) {
     setProducts((prev) => prev.filter((p) => p.id !== productId && p._id !== productId));
   };
 
+  // Add or update a product review
+  const addProductReview = async (productId, reviewData) => {
+    const res = await api.products.addReview(productId, reviewData);
+    if (res && res.product) {
+      const updated = { ...res.product, id: res.product._id || res.product.id };
+      setProducts((prev) =>
+        prev.map((p) => (String(p.id) === String(productId) || String(p._id) === String(productId) ? updated : p))
+      );
+      return updated;
+    }
+    throw new Error(res?.message || "Failed to submit review");
+  };
+
   // Reset demo store data back to initial catalog
   const resetStore = () => {
     setProducts(initialProducts);
@@ -238,6 +251,7 @@ export function StoreProvider({ children }) {
     updateProduct,
     addProduct,
     deleteProduct,
+    addProductReview,
     resetStore,
     fetchProducts,
     fetchOrders,
