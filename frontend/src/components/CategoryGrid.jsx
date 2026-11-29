@@ -5,9 +5,10 @@ import { useStore } from "../context/StoreContext";
 
 export default function CategoryGrid() {
   const { products } = useStore();
+  const displayCategories = CATEGORIES.slice(0, 4);
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-      {CATEGORIES.map((c) => (
+      {displayCategories.map((c) => (
         <Link key={c.slug} to={`/category/${c.slug}`} className="group rounded-2xl border border-line bg-card p-3 transition hover:-translate-y-0.5 hover:border-brand hover:shadow-lift">
           <span className="grid aspect-[4/3] place-items-center overflow-hidden rounded-xl bg-tile">
             <img src={categoryImages[c.name]} alt="" className="h-full w-full object-contain p-2 transition group-hover:scale-105" />
