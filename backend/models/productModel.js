@@ -87,6 +87,11 @@ const productSchema = new mongoose.Schema(
       default: "",
       trim: true,
     },
+    condition: {
+      type: String,
+      enum: ["new", "used"],
+      default: "new",
+    },
     image: {
       type: String,
       default: "",

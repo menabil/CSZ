@@ -55,6 +55,7 @@ export default function AdminProducts() {
     oldPrice: "",
     percentOff: "",
     stock: "10",
+    condition: "new",
     badge: "",
     image: "",
     images: [],
@@ -98,6 +99,7 @@ export default function AdminProducts() {
       oldPrice: "",
       percentOff: "",
       stock: "15",
+      condition: "new",
       badge: "New",
       image: "",
       images: [],
@@ -119,6 +121,7 @@ export default function AdminProducts() {
       oldPrice: p.oldPrice ? String(p.oldPrice) : "",
       percentOff: p.oldPrice && p.price ? String(Math.round((1 - p.price / p.oldPrice) * 100)) : "",
       stock: String(p.stock),
+      condition: p.condition || "new",
       badge: p.badge || "",
       image: p.image || p.images?.[0] || "",
       images: [...new Set([p.image, ...(Array.isArray(p.images) ? p.images : [])].filter(Boolean))].slice(0, 6),
@@ -197,6 +200,7 @@ export default function AdminProducts() {
       price: finalPrice,
       oldPrice: finalOldPrice,
       stock: Number(form.stock),
+      condition: form.condition || "new",
       badge: form.badge || null,
       image: form.images[0] || "",
       images: form.images.slice(1, 6),
@@ -627,6 +631,18 @@ export default function AdminProducts() {
                   placeholder="e.g. Best seller / Hot deal / New"
                   className="input"
                 />
+              </div>
+
+              <div>
+                <label className="label">Condition</label>
+                <select
+                  value={form.condition}
+                  onChange={(e) => setForm({ ...form, condition: e.target.value })}
+                  className="input"
+                >
+                  <option value="new">New</option>
+                  <option value="used">Used</option>
+                </select>
               </div>
 
               <div className="mt-6 flex justify-end gap-3 pt-2">
