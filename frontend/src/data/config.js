@@ -3,8 +3,8 @@ export const STORE = {
   fullName: "Computer Sell Zone",
   freeShippingAt: 150,
   shippingFee: 9,
-  email: "support@csz.example",
-  phone: "+880 1XXX-XXXXXX",
+  email: "computersellzonebd@gmail.com",
+  phone: "01938070356",
   address: "Dhaka, Bangladesh",
   social: {
     facebook: "https://facebook.com/",
