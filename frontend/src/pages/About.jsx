@@ -118,7 +118,7 @@ export default function About() {
           </p>
           <div className="grid gap-4 mt-5 sm:grid-cols-3">
             <a
-              href="mailto:computersellzonebd@gmail.com"
+              href={`mailto:${STORE.email}`}
               className="flex items-center gap-3 p-4 transition border rounded-xl border-line bg-tile/40 hover:border-brand/40"
             >
               <span className="grid w-10 h-10 rounded-lg shrink-0 place-items-center bg-brand/10 text-brand">
@@ -126,12 +126,12 @@ export default function About() {
               </span>
               <div className="min-w-0">
                 <div className="text-xs text-mute">Email</div>
-                <div className="text-sm font-semibold truncate">computersellzonebd@gmail.com</div>
+                <div className="text-sm font-semibold truncate">{STORE.email}</div>
               </div>
             </a>
 
             <a
-              href="tel:01938070356"
+              href={`tel:${STORE.phone}`}
               className="flex items-center gap-3 p-4 transition border rounded-xl border-line bg-tile/40 hover:border-brand/40"
             >
               <span className="grid w-10 h-10 rounded-lg shrink-0 place-items-center bg-brand/10 text-brand">
@@ -139,7 +139,7 @@ export default function About() {
               </span>
               <div>
                 <div className="text-xs text-mute">Phone</div>
-                <div className="text-sm font-semibold">01938070356</div>
+                <div className="text-sm font-semibold">{STORE.phone}</div>
               </div>
             </a>
 
@@ -149,7 +149,7 @@ export default function About() {
               </span>
               <div>
                 <div className="text-xs text-mute">Address</div>
-                <div className="text-sm font-semibold">Dhaka, Bangladesh</div>
+                <div className="text-sm font-semibold">{STORE.address}</div>
               </div>
             </div>
           </div>
