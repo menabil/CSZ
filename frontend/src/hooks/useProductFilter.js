@@ -10,10 +10,12 @@ export default function useProductFilter(products, query = "") {
   const [brands, setBrands] = useState([]);
   const [min, setMin] = useState("");
   const [max, setMax] = useState("");
-  const [inStock, setInStock] = useState(false);
   const [availability, setAvailability] = useState([]); // "new" | "instock" | "used" | "outofstock"
 
-  const allBrands = useMemo(() => [...new Set(products.map((p) => p.brand))].sort(), [products]);
+  const allBrands = useMemo(
+    () => [...new Set(products.map((p) => p.brand).filter(Boolean))].sort(),
+    [products]
+  );
   const allCategories = useMemo(
     () => [...new Set(products.map((p) => p.category).filter((category) => category && category !== "None"))].sort(),
     [products]
@@ -21,21 +23,31 @@ export default function useProductFilter(products, query = "") {
 
   const list = useMemo(() => {
     const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    const lo = min === "" ? 0 : Number(min);
-    const hi = max === "" ? Infinity : Number(max);
+    const parsedMin = Number(min);
+    const parsedMax = Number(max);
+    const lo = min === "" || Number.isNaN(parsedMin) ? 0 : parsedMin;
+    const hi = max === "" || Number.isNaN(parsedMax) ? Infinity : parsedMax;
+
+    const wantNew = availability.includes("new");
+    const wantUsed = availability.includes("used");
+    const wantInStock = availability.includes("instock");
+    const wantOutOfStock = availability.includes("outofstock");
+    const filterCondition = wantNew || wantUsed;
+    const filterStock = wantInStock || wantOutOfStock;
+
     let result = products.filter((p) => {
       const hay = `${p.name} ${p.brand} ${p.spec} ${p.category} ${p.description || ""}`.toLowerCase();
-      const isNew = (p.condition || "new").toLowerCase() === "new";
-      const isUsed = (p.condition || "").toLowerCase() === "used";
+      const condition = (p.condition || "new").toLowerCase();
       const hasStock = p.stock > 0;
 
-      // availability multi-filter
-      if (availability.length > 0) {
-        const matchNew = availability.includes("new") && isNew;
-        const matchInStock = availability.includes("instock") && hasStock;
-        const matchUsed = availability.includes("used") && isUsed;
-        const matchOutOfStock = availability.includes("outofstock") && !hasStock;
-        if (!matchNew && !matchInStock && !matchUsed && !matchOutOfStock) return false;
+      if (filterCondition) {
+        const matchesCondition = (wantNew && condition === "new") || (wantUsed && condition === "used");
+        if (!matchesCondition) return false;
+      }
+
+      if (filterStock) {
+        const matchesStock = (wantInStock && hasStock) || (wantOutOfStock && !hasStock);
+        if (!matchesStock) return false;
       }
 
       return (
@@ -43,15 +55,14 @@ export default function useProductFilter(products, query = "") {
         (categories.length === 0 || categories.includes(p.category)) &&
         (brands.length === 0 || brands.includes(p.brand)) &&
         p.price >= lo &&
-        p.price <= hi &&
-        (!inStock || hasStock)
+        p.price <= hi
       );
     });
     if (sort === "low") result = [...result].sort((a, b) => a.price - b.price);
     if (sort === "high") result = [...result].sort((a, b) => b.price - a.price);
     if (sort === "rating") result = [...result].sort((a, b) => b.rating - a.rating);
     return result;
-  }, [products, query, categories, brands, min, max, inStock, availability, sort]);
+  }, [products, query, categories, brands, min, max, availability, sort]);
 
   const toggleCategory = (category) =>
     setCategories((current) =>
@@ -63,20 +74,23 @@ export default function useProductFilter(products, query = "") {
   const toggleAvailability = (val) =>
     setAvailability((c) => (c.includes(val) ? c.filter((x) => x !== val) : [...c, val]));
   const reset = () => {
-    setCategories([]); setBrands([]); setMin(""); setMax("");
-    setInStock(false); setAvailability([]); setSort("featured");
+    setCategories([]);
+    setBrands([]);
+    setMin("");
+    setMax("");
+    setAvailability([]);
+    setSort("featured");
   };
   const activeCount =
-    categories.length + brands.length +
+    categories.length +
+    brands.length +
     (min !== "" || max !== "" ? 1 : 0) +
-    (inStock ? 1 : 0) +
     availability.length;
 
   return {
     list, allCategories, categories, toggleCategory,
     allBrands, sort, setSort, brands, toggleBrand,
     min, setMin, max, setMax,
-    inStock, setInStock,
     availability, toggleAvailability,
     reset, activeCount,
   };
