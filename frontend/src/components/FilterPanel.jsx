@@ -61,7 +61,7 @@ export default function FilterPanel({ q, setQ, f, onReset }) {
         <div>
           <div className="label">Category</div>
           <div
-            className="pr-1 space-y-2 overflow-y-auto max-h-40"
+            className="-ml-0.5 pl-0.5 pr-1 py-0.5 space-y-2 overflow-y-auto max-h-40"
             data-lenis-prevent
           >
             {f.allCategories.map((category) => {
@@ -75,7 +75,7 @@ export default function FilterPanel({ q, setQ, f, onReset }) {
                     type="checkbox"
                     checked={active}
                     onChange={() => f.toggleCategory(category)}
-                    className="w-4 h-4 accent-brand"
+                    className="w-4 h-4 shrink-0 accent-brand"
                   />
                   <span className={active ? "font-semibold text-ink" : "text-mute"}>
                     {category}
@@ -116,7 +116,7 @@ export default function FilterPanel({ q, setQ, f, onReset }) {
         <div>
           <div className="label">Brand</div>
           <div
-            className="pr-1 space-y-2 overflow-y-auto max-h-52"
+            className="-ml-0.5 pl-0.5 pr-1 py-0.5 space-y-2 overflow-y-auto max-h-52"
             data-lenis-prevent
           >
             {f.allBrands.map((b) => {
@@ -130,7 +130,7 @@ export default function FilterPanel({ q, setQ, f, onReset }) {
                     type="checkbox"
                     checked={active}
                     onChange={() => f.toggleBrand(b)}
-                    className="w-4 h-4 accent-brand"
+                    className="w-4 h-4 shrink-0 accent-brand"
                   />
                   <span className={active ? "font-semibold text-ink" : "text-mute"}>
                     {b}
