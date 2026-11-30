@@ -38,7 +38,7 @@ const sendNewOrderNotification = async (order) => {
         <td style="padding: 10px 14px; font-weight: 600; color: #0f172a;">${item.name}</td>
         <td style="padding: 10px 14px; color: #64748b;">${item.category || "-"}</td>
         <td style="padding: 10px 14px; text-align: center; color: #0f172a;">${item.qty}</td>
-        <td style="padding: 10px 14px; text-align: right; font-weight: 600; color: #2563eb;">$${(
+        <td style="padding: 10px 14px; text-align: right; font-weight: 600; color: #2563eb;">৳${(
           item.price * item.qty
         ).toFixed(2)}</td>
       </tr>
@@ -96,9 +96,9 @@ const sendNewOrderNotification = async (order) => {
         </table>
 
         <div style="background: #f8fafc; padding: 16px; border-radius: 12px; text-align: right; font-size: 14px;">
-          <div style="margin-bottom: 6px; color: #64748b;">Subtotal: <b style="color: #0f172a;">$${Number(order.subtotal || 0).toFixed(2)}</b></div>
-          <div style="margin-bottom: 6px; color: #64748b;">Shipping: <b style="color: #0f172a;">${order.shipping === 0 ? "Free" : `$${order.shipping.toFixed(2)}`}</b></div>
-          <div style="font-size: 18px; font-weight: 700; color: #0f172a; border-top: 1px solid #e2e8f0; padding-top: 8px;">Grand Total: <span style="color: #2563eb;">$${Number(order.total || 0).toFixed(2)}</span></div>
+          <div style="margin-bottom: 6px; color: #64748b;">Subtotal: <b style="color: #0f172a;">৳${Number(order.subtotal || 0).toFixed(2)}</b></div>
+          <div style="margin-bottom: 6px; color: #64748b;">Shipping: <b style="color: #0f172a;">${order.shipping === 0 ? "Free" : `৳${order.shipping.toFixed(2)}`}</b></div>
+          <div style="font-size: 18px; font-weight: 700; color: #0f172a; border-top: 1px solid #e2e8f0; padding-top: 8px;">Grand Total: <span style="color: #2563eb;">৳${Number(order.total || 0).toFixed(2)}</span></div>
         </div>
 
         <div style="text-align: center; margin-top: 28px;">
@@ -119,15 +119,15 @@ const sendNewOrderNotification = async (order) => {
       await transporter.sendMail({
         from: `"CSZ Store" <${process.env.EMAIL_USER || "no-reply@csz.com"}>`,
         to: adminEmail,
-        subject: `🛒 New Customer Order Placed - ${order.orderId} ($${order.total})`,
+        subject: `🛒 New Customer Order Placed - ${order.orderId} (৳${order.total})`,
         html: emailHtml,
       });
       console.log(`[Nodemailer] Email alert successfully sent to Admin (${adminEmail}) for order ${order.orderId}`);
     } else {
       console.log(`[Nodemailer Simulation] (Configure EMAIL_USER & EMAIL_PASS in .env for live SMTP delivery)`);
       console.log(`→ To Admin: ${adminEmail}`);
-      console.log(`→ Subject: 🛒 New Customer Order Placed - ${order.orderId} ($${order.total})`);
-      console.log(`→ Customer: ${order.customer?.name} (${order.customer?.phone}) | Total: $${order.total}`);
+      console.log(`→ Subject: 🛒 New Customer Order Placed - ${order.orderId} (৳${order.total})`);
+      console.log(`→ Customer: ${order.customer?.name} (${order.customer?.phone}) | Total: ৳${order.total}`);
     }
   } catch (error) {
     console.error("[Nodemailer Error] Could not send email notification:", error.message);

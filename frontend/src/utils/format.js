@@ -1,1 +1,1 @@
-export const money = (n) => "$" + n.toLocaleString("en-US");
+export const money = (n) => "৳" + Number(n || 0).toLocaleString("en-US");

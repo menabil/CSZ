@@ -29,7 +29,7 @@ export default function FilterPanel({ q, setQ, f, onReset }) {
         </div>
       )}
       <div>
-        <div className="label">Price range ($)</div>
+        <div className="label">Price range (৳)</div>
         <div className="flex items-center gap-2">
           <input type="number" min="0" inputMode="numeric" placeholder="Min" aria-label="Minimum price" value={f.min} onChange={(e) => f.setMin(e.target.value)} className="input" />
           <span className="text-mute">–</span>

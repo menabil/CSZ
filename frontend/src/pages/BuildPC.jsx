@@ -237,7 +237,7 @@ export default function BuildPC() {
 
             <div className="mt-5 flex items-start gap-2 rounded-xl bg-tile/60 p-3 text-xs text-mute">
               <Icon name="shield" className="h-4 w-4 shrink-0 text-brand mt-0.5" />
-              <span>Every custom build includes 12 months official warranty and free express shipping over $150.</span>
+              <span>Every custom build includes 12 months official warranty and free express shipping over ৳150.</span>
             </div>
           </div>
         </aside>

@@ -132,7 +132,7 @@ function Detail({ p, allProducts }) {
     ["Category", hasCategory ? p.category : "General Hardware"],
     ["Specifications", p.spec || "Standard"],
     ["Warranty", "12 months official warranty"],
-    ["Shipping", "Free express delivery on orders over $150"],
+    ["Shipping", "Free express delivery on orders over ৳150"],
     ["Availability", out ? "Out of stock" : `${p.stock} units in stock`],
   ];
 

@@ -566,7 +566,7 @@ export default function AdminProducts() {
 
               <div className="grid gap-3 sm:grid-cols-3">
                 <div>
-                  <label className="label">Price ($)</label>
+                  <label className="label">Price (৳)</label>
                   <input
                     required
                     type="number"
@@ -609,9 +609,9 @@ export default function AdminProducts() {
                   <div className="text-xs text-mute">Price Preview:</div>
                   <div className="flex items-baseline gap-2">
                     <span className="text-lg font-bold text-green-500">
-                      ${Math.round(Number(form.price) * (1 - Number(form.percentOff) / 100))}
+                      ৳{Math.round(Number(form.price) * (1 - Number(form.percentOff) / 100))}
                     </span>
-                    <span className="text-sm text-mute line-through">${form.price}</span>
+                    <span className="text-sm text-mute line-through">৳{form.price}</span>
                     <span className="rounded bg-accent/10 px-1.5 py-0.5 text-xs font-bold text-accent">
                       {form.percentOff}% OFF
                     </span>
