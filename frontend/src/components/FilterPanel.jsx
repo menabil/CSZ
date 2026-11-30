@@ -64,20 +64,25 @@ export default function FilterPanel({ q, setQ, f, onReset }) {
             className="pr-1 space-y-2 overflow-y-auto max-h-40"
             data-lenis-prevent
           >
-            {f.allCategories.map((category) => (
-              <label
-                key={category}
-                className="flex items-center gap-2.5 text-sm cursor-pointer"
-              >
-                <input
-                  type="checkbox"
-                  checked={f.categories.includes(category)}
-                  onChange={() => f.toggleCategory(category)}
-                  className="w-4 h-4 accent-brand"
-                />
-                {category}
-              </label>
-            ))}
+            {f.allCategories.map((category) => {
+              const active = f.categories.includes(category);
+              return (
+                <label
+                  key={category}
+                  className="flex items-center gap-2.5 text-sm cursor-pointer"
+                >
+                  <input
+                    type="checkbox"
+                    checked={active}
+                    onChange={() => f.toggleCategory(category)}
+                    className="w-4 h-4 accent-brand"
+                  />
+                  <span className={active ? "font-semibold text-ink" : "text-mute"}>
+                    {category}
+                  </span>
+                </label>
+              );
+            })}
           </div>
         </div>
       )}
@@ -114,20 +119,25 @@ export default function FilterPanel({ q, setQ, f, onReset }) {
             className="pr-1 space-y-2 overflow-y-auto max-h-52"
             data-lenis-prevent
           >
-            {f.allBrands.map((b) => (
-              <label
-                key={b}
-                className="flex items-center gap-2.5 text-sm cursor-pointer"
-              >
-                <input
-                  type="checkbox"
-                  checked={f.brands.includes(b)}
-                  onChange={() => f.toggleBrand(b)}
-                  className="w-4 h-4 accent-brand"
-                />
-                {b}
-              </label>
-            ))}
+            {f.allBrands.map((b) => {
+              const active = f.brands.includes(b);
+              return (
+                <label
+                  key={b}
+                  className="flex items-center gap-2.5 text-sm cursor-pointer"
+                >
+                  <input
+                    type="checkbox"
+                    checked={active}
+                    onChange={() => f.toggleBrand(b)}
+                    className="w-4 h-4 accent-brand"
+                  />
+                  <span className={active ? "font-semibold text-ink" : "text-mute"}>
+                    {b}
+                  </span>
+                </label>
+              );
+            })}
           </div>
         </div>
       )}
