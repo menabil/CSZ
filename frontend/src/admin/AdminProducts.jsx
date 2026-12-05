@@ -31,6 +31,9 @@ const optimizeProductImage = async (file) => {
   }
 };
 
+const isCloudinaryImage = (image) =>
+  typeof image === "string" && /^https?:\/\/res\.cloudinary\.com\//i.test(image);
+
 export default function AdminProducts() {
   const { products, updateProductStock, updateProduct, addProduct, deleteProduct } = useStore();
   const [search, setSearch] = useState("");
@@ -316,6 +319,7 @@ export default function AdminProducts() {
               {filtered.map((prod) => {
                 const isOut = prod.stock === 0;
                 const isLow = !isOut && prod.stock <= 5;
+                const uploadedToCloudinary = isCloudinaryImage(prod.image);
                 const prodId = prod._id || prod.id;
 
                 return (
@@ -329,11 +333,17 @@ export default function AdminProducts() {
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-1">
                           <span className="break-words text-sm font-semibold leading-tight text-ink">{prod.name}</span>
-                          {prod.image && (
-                            <span className="rounded bg-brand/10 px-1 py-0.5 text-[9px] font-bold uppercase text-brand">
-                              Image
-                            </span>
-                          )}
+                          <span
+                            title={uploadedToCloudinary ? "Uploaded to Cloudinary" : "Not uploaded to Cloudinary"}
+                            aria-label={uploadedToCloudinary ? "Uploaded to Cloudinary" : "Not uploaded to Cloudinary"}
+                            className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ${
+                              uploadedToCloudinary
+                                ? "bg-green-500/10 text-green-600 dark:text-green-400"
+                                : "bg-red-500/10 text-red-600 dark:text-red-400"
+                            }`}
+                          >
+                            <Icon name={uploadedToCloudinary ? "check" : "x"} className="h-3 w-3" />
+                          </span>
                         </div>
                         <div className="mt-0.5 truncate text-xs text-mute">{prod.brand} · {prod.category}</div>
                       </div>
@@ -428,6 +438,7 @@ export default function AdminProducts() {
               {filtered.map((prod) => {
                 const isOut = prod.stock === 0;
                 const isLow = !isOut && prod.stock <= 5;
+                const uploadedToCloudinary = isCloudinaryImage(prod.image);
                 const prodId = prod._id || prod.id;
 
                 return (
@@ -442,11 +453,17 @@ export default function AdminProducts() {
                         <div className="min-w-0">
                           <div className="font-semibold text-ink leading-tight flex items-center gap-1.5">
                             <span>{prod.name}</span>
-                            {prod.image && (
-                              <span className="rounded bg-brand/10 px-1 py-0.2 text-[9px] font-bold text-brand uppercase">
-                                Cloudinary
-                              </span>
-                            )}
+                            <span
+                              title={uploadedToCloudinary ? "Uploaded to Cloudinary" : "Not uploaded to Cloudinary"}
+                              aria-label={uploadedToCloudinary ? "Uploaded to Cloudinary" : "Not uploaded to Cloudinary"}
+                              className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ${
+                                uploadedToCloudinary
+                                  ? "bg-green-500/10 text-green-600 dark:text-green-400"
+                                  : "bg-red-500/10 text-red-600 dark:text-red-400"
+                              }`}
+                            >
+                              <Icon name={uploadedToCloudinary ? "check" : "x"} className="h-3 w-3" />
+                            </span>
                           </div>
                           <div className="text-xs text-mute">
                             {prod.brand}

@@ -104,11 +104,11 @@ export default function AdminUsers() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-5 sm:space-y-6">
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">User & Role Management</h1>
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">User & Role Management</h1>
           <p className="mt-1 text-sm text-mute">
             Admin oversight: view all database users, assign roles (Admin, Moderator, Customer), and manage permissions.
           </p>
@@ -122,17 +122,17 @@ export default function AdminUsers() {
 
       {/* Role Summary Stats Cards */}
       {stats && (
-        <div className="grid gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <div className="rounded-2xl border border-line bg-card p-4 shadow-soft">
-            <div className="text-xs font-semibold text-mute uppercase">Total Registered</div>
+            <div className="text-[10px] font-semibold uppercase text-mute sm:text-xs">Total Registered</div>
             <div className="mt-2 text-2xl font-bold">{stats.totalUsers}</div>
           </div>
           <div className="rounded-2xl border border-line bg-card p-4 shadow-soft">
-            <div className="text-xs font-semibold text-brand uppercase">👑 Admins</div>
+            <div className="text-[10px] font-semibold uppercase text-brand sm:text-xs">👑 Admins</div>
             <div className="mt-2 text-2xl font-bold text-brand">{stats.admins}</div>
           </div>
           <div className="rounded-2xl border border-line bg-card p-4 shadow-soft">
-            <div className="text-xs font-semibold text-purple-600 dark:text-purple-400 uppercase">
+            <div className="text-[10px] font-semibold uppercase text-purple-600 dark:text-purple-400 sm:text-xs">
               🛠️ Moderators
             </div>
             <div className="mt-2 text-2xl font-bold text-purple-600 dark:text-purple-400">
@@ -140,7 +140,7 @@ export default function AdminUsers() {
             </div>
           </div>
           <div className="rounded-2xl border border-line bg-card p-4 shadow-soft">
-            <div className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase">
+            <div className="text-[10px] font-semibold uppercase text-emerald-600 dark:text-emerald-400 sm:text-xs">
               👤 Regular Users
             </div>
             <div className="mt-2 text-2xl font-bold text-emerald-600 dark:text-emerald-400">
@@ -152,14 +152,14 @@ export default function AdminUsers() {
 
       {/* Search & Filters */}
       <div className="flex flex-col gap-3">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex flex-wrap gap-1.5 rounded-xl border border-line bg-card p-1">
+        <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="grid min-w-0 grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+          <div className="col-span-2 flex max-w-full gap-1.5 overflow-x-auto whitespace-nowrap rounded-xl border border-line bg-card p-1 no-scrollbar sm:col-span-1 sm:flex-wrap sm:overflow-visible">
               {ROLES.map((r) => (
                 <button
                   key={r}
                   onClick={() => setRoleFilter(r)}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold capitalize transition ${
+                className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold capitalize transition ${
                     roleFilter === r
                       ? "bg-brand text-onbrand shadow-soft"
                       : "text-mute hover:text-ink hover:bg-tile"
@@ -172,7 +172,7 @@ export default function AdminUsers() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="input h-10 w-auto text-xs"
+              className="input h-10 w-full min-w-0 text-xs sm:w-auto"
               aria-label="Filter users by account status"
             >
               <option value="All">All Statuses</option>
@@ -182,7 +182,7 @@ export default function AdminUsers() {
             <select
               value={cityFilter}
               onChange={(e) => setCityFilter(e.target.value)}
-              className="input h-10 w-auto text-xs"
+              className="input h-10 w-full min-w-0 text-xs sm:w-auto"
               aria-label="Filter users by city"
             >
               <option value="All">All Cities</option>
@@ -190,14 +190,14 @@ export default function AdminUsers() {
             </select>
           </div>
 
-          <div className="relative min-w-[260px]">
+          <div className="relative w-full min-w-0 lg:w-72 lg:shrink-0">
             <Icon name="search" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-mute" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by name, email, phone…"
-              className="input h-10 pl-9 text-xs"
+              className="input h-10 w-full pl-9 text-xs"
             />
           </div>
         </div>
@@ -210,8 +210,74 @@ export default function AdminUsers() {
         ) : filteredUsers.length === 0 ? (
           <div className="py-16 text-center text-sm text-mute">No users found matching query.</div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+          <>
+            <div className="grid gap-3 p-3 lg:hidden">
+              {filteredUsers.map((u) => (
+                <article key={u._id} className="min-w-0 space-y-3 rounded-xl border border-line p-3">
+                  <div className="min-w-0">
+                    <div className="break-words font-semibold text-ink">{u.name}</div>
+                    <div className="text-[11px] text-mute">
+                      Joined {new Date(u.createdAt).toLocaleDateString()}
+                    </div>
+                    <div className="mt-1 break-all text-xs font-mono text-mute">{u.email}</div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3 border-y border-line py-3 text-xs">
+                    <div className="min-w-0">
+                      <div className="text-[10px] font-semibold uppercase text-mute">Location</div>
+                      <div className="truncate">{u.city || "Dhaka"}</div>
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-[10px] font-semibold uppercase text-mute">Phone</div>
+                      <div className="truncate">{u.phone || "-"}</div>
+                    </div>
+                    <div className="min-w-0">
+                      <label htmlFor={`mobile-user-role-${u._id}`} className="text-[10px] font-semibold uppercase text-mute">
+                        Role
+                      </label>
+                      <select
+                        id={`mobile-user-role-${u._id}`}
+                        value={u.role}
+                        onChange={(e) => handleRoleChange(u._id, e.target.value)}
+                        className={`mt-1 w-full rounded-lg border px-2 py-1.5 text-xs font-semibold uppercase focus:outline-none ${roleBadgeColor(u.role)}`}
+                      >
+                        <option value="user">User</option>
+                        <option value="moderator">Moderator</option>
+                        <option value="admin">Admin</option>
+                      </select>
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-[10px] font-semibold uppercase text-mute">Account status</div>
+                      <button
+                        onClick={() => handleToggleStatus(u._id)}
+                        className={`mt-1 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${
+                          u.isActive
+                            ? "bg-green-500/10 text-green-600 dark:text-green-400"
+                            : "bg-red-500/10 text-red-600 dark:text-red-400"
+                        }`}
+                        title="Click to toggle active status"
+                      >
+                        <span className={`h-1.5 w-1.5 rounded-full ${u.isActive ? "bg-green-500" : "bg-red-500"}`} />
+                        {u.isActive ? "Active" : "Disabled"}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end">
+                    <button
+                      onClick={() => handleDeleteUser(u._id, u.name)}
+                      className="btn-outline grid h-8 w-8 place-items-center text-mute hover:text-red-500"
+                      title="Delete user"
+                      aria-label={`Delete ${u.name}`}
+                    >
+                      <Icon name="trash" className="h-4 w-4" />
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <div className="hidden overflow-x-auto lg:block">
+            <table className="w-full min-w-[860px] text-left text-sm">
               <thead className="border-b border-line bg-tile/40 text-xs font-semibold uppercase text-mute">
                 <tr>
                   <th className="px-5 py-3.5">User</th>
@@ -280,7 +346,8 @@ export default function AdminUsers() {
                 ))}
               </tbody>
             </table>
-          </div>
+            </div>
+          </>
         )}
       </div>
     </div>
