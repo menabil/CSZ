@@ -61,24 +61,24 @@ export default function AdminDashboard() {
       </div>
 
       {/* 4 Metric Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {/* Total Revenue */}
-        <div className="rounded-2xl border border-line bg-card p-4 shadow-soft sm:p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-mute sm:text-xs">Total Sales Revenue</span>
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-green-500/10 text-green-600 dark:text-green-400 sm:h-10 sm:w-10">
+        <div className="min-w-0 rounded-2xl border border-line bg-card p-3 shadow-soft sm:p-5">
+          <div className="flex items-start justify-between gap-1">
+            <span className="min-w-0 text-[10px] font-semibold uppercase leading-4 tracking-wider text-mute sm:text-xs">Total Sales Revenue</span>
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-green-500/10 text-green-600 dark:text-green-400 sm:h-10 sm:w-10 sm:rounded-xl">
               <Icon name="dollar" className="h-4 w-4 sm:h-5 sm:w-5" />
             </span>
           </div>
-          <div className="mt-3 break-words text-2xl font-bold sm:text-3xl">{money(stats.totalRevenue)}</div>
+          <div className="mt-3 break-all text-xl font-bold sm:break-words sm:text-3xl">{money(stats.totalRevenue)}</div>
           <p className="mt-1 text-xs text-mute">Excluding cancelled orders</p>
         </div>
 
         {/* Total Orders */}
-        <div className="rounded-2xl border border-line bg-card p-4 shadow-soft sm:p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-mute sm:text-xs">Total Orders</span>
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-blue-500/10 text-brand sm:h-10 sm:w-10">
+        <div className="min-w-0 rounded-2xl border border-line bg-card p-3 shadow-soft sm:p-5">
+          <div className="flex items-start justify-between gap-1">
+            <span className="min-w-0 text-[10px] font-semibold uppercase leading-4 tracking-wider text-mute sm:text-xs">Total Orders</span>
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-blue-500/10 text-brand sm:h-10 sm:w-10 sm:rounded-xl">
               <Icon name="bag" className="h-4 w-4 sm:h-5 sm:w-5" />
             </span>
           </div>
@@ -94,10 +94,10 @@ export default function AdminDashboard() {
         </div>
 
         {/* Units Sold */}
-        <div className="rounded-2xl border border-line bg-card p-4 shadow-soft sm:p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-mute sm:text-xs">Products Sold</span>
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 sm:h-10 sm:w-10">
+        <div className="min-w-0 rounded-2xl border border-line bg-card p-3 shadow-soft sm:p-5">
+          <div className="flex items-start justify-between gap-1">
+            <span className="min-w-0 text-[10px] font-semibold uppercase leading-4 tracking-wider text-mute sm:text-xs">Products Sold</span>
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 sm:h-10 sm:w-10 sm:rounded-xl">
               <Icon name="chart" className="h-4 w-4 sm:h-5 sm:w-5" />
             </span>
           </div>
@@ -106,10 +106,10 @@ export default function AdminDashboard() {
         </div>
 
         {/* Stock Alerts */}
-        <div className="rounded-2xl border border-line bg-card p-4 shadow-soft sm:p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-mute sm:text-xs">Inventory Alerts</span>
-            <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl sm:h-10 sm:w-10 ${
+        <div className="min-w-0 rounded-2xl border border-line bg-card p-3 shadow-soft sm:p-5">
+          <div className="flex items-start justify-between gap-1">
+            <span className="min-w-0 text-[10px] font-semibold uppercase leading-4 tracking-wider text-mute sm:text-xs">Inventory Alerts</span>
+            <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg sm:h-10 sm:w-10 sm:rounded-xl ${
               stats.outOfStockCount > 0 ? "bg-red-500/10 text-red-500" : "bg-amber-500/10 text-amber-500"
             }`}>
               <Icon name="alert" className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -186,41 +186,65 @@ export default function AdminDashboard() {
           {recentOrders.length === 0 ? (
             <div className="py-12 text-center text-sm text-mute">No orders placed yet.</div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[560px] text-left text-sm">
-                <thead>
-                  <tr className="border-b border-line text-xs font-semibold uppercase text-mute">
-                    <th className="pb-3">Order ID</th>
-                    <th className="pb-3">Customer</th>
-                    <th className="pb-3">Items</th>
-                    <th className="pb-3">Total</th>
-                    <th className="pb-3">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line">
-                  {recentOrders.map((ord) => (
-                    <tr key={ord.id} className="hover:bg-tile/40 transition">
-                      <td className="max-w-32 py-3 font-semibold text-brand">
-                        <Link to="/admin/orders" className="block truncate hover:underline">{ord.id}</Link>
-                      </td>
-                      <td className="max-w-40 py-3 font-medium">
-                        <div>{ord.customer?.name || "Customer"}</div>
-                        <div className="text-xs text-mute">{ord.customer?.city || "Online"}</div>
-                      </td>
-                      <td className="py-3 text-xs text-mute">
-                        {ord.items?.length || 0} part(s)
-                      </td>
-                      <td className="py-3 font-semibold">{money(ord.total)}</td>
-                      <td className="py-3">
-                        <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusColor(ord.status)}`}>
-                          {ord.status}
-                        </span>
-                      </td>
+            <>
+              <div className="space-y-2 lg:hidden">
+                {recentOrders.map((ord) => (
+                  <article key={ord.id} className="rounded-xl border border-line p-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <Link to="/admin/orders" className="block break-all text-sm font-semibold text-brand hover:underline">
+                          {ord.id}
+                        </Link>
+                        <div className="truncate text-xs font-medium">{ord.customer?.name || "Customer"}</div>
+                        <div className="truncate text-[11px] text-mute">{ord.customer?.city || "Online"}</div>
+                      </div>
+                      <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${statusColor(ord.status)}`}>
+                        {ord.status}
+                      </span>
+                    </div>
+                    <div className="mt-2 flex items-center justify-between border-t border-line pt-2 text-xs">
+                      <span className="text-mute">{ord.items?.length || 0} part(s)</span>
+                      <span className="font-semibold">{money(ord.total)}</span>
+                    </div>
+                  </article>
+                ))}
+              </div>
+              <div className="hidden overflow-x-auto lg:block">
+                <table className="w-full min-w-[560px] text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-line text-xs font-semibold uppercase text-mute">
+                      <th className="pb-3">Order ID</th>
+                      <th className="pb-3">Customer</th>
+                      <th className="pb-3">Items</th>
+                      <th className="pb-3">Total</th>
+                      <th className="pb-3">Status</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-line">
+                    {recentOrders.map((ord) => (
+                      <tr key={ord.id} className="transition hover:bg-tile/40">
+                        <td className="max-w-32 py-3 font-semibold text-brand">
+                          <Link to="/admin/orders" className="block truncate hover:underline">{ord.id}</Link>
+                        </td>
+                        <td className="max-w-40 py-3 font-medium">
+                          <div>{ord.customer?.name || "Customer"}</div>
+                          <div className="text-xs text-mute">{ord.customer?.city || "Online"}</div>
+                        </td>
+                        <td className="py-3 text-xs text-mute">
+                          {ord.items?.length || 0} part(s)
+                        </td>
+                        <td className="py-3 font-semibold">{money(ord.total)}</td>
+                        <td className="py-3">
+                          <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusColor(ord.status)}`}>
+                            {ord.status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
 
@@ -246,7 +270,7 @@ export default function AdminDashboard() {
                 <div key={prod.id} className="flex min-w-0 items-center justify-between gap-2 rounded-xl border border-line/60 bg-tile/30 p-2.5">
                   <div className="min-w-0 flex-1 pr-2">
                     <div className="truncate text-xs font-semibold text-ink">{prod.name}</div>
-                    <div className="text-[11px] text-mute">{prod.category} • {money(prod.price)}</div>
+                    <div className="truncate text-[11px] text-mute">{prod.category} • {money(prod.price)}</div>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className={`rounded-md px-1.5 py-0.5 text-xs font-bold ${

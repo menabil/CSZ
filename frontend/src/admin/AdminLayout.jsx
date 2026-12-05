@@ -40,16 +40,17 @@ export default function AdminLayout() {
     <div className="min-h-screen bg-page pb-24 text-ink antialiased sm:pb-0">
       {/* Admin Top Header */}
       <header className="sticky top-0 z-30 border-b border-line bg-card/95 backdrop-blur">
-        <div className="container-x flex h-16 items-center justify-between gap-2 sm:gap-4">
-          <div className="flex items-center gap-3">
+        <div className="container-x flex min-h-16 flex-wrap items-center justify-between gap-x-2 gap-y-1 py-2 sm:h-16 sm:flex-nowrap sm:gap-4 sm:py-0">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <Logo />
-            <span className="hidden items-center gap-1.5 rounded-full bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-brand sm:inline-flex">
+            <span className="inline-flex max-w-[112px] items-center gap-1.5 truncate rounded-full bg-brand/10 px-2 py-0.5 text-[10px] font-semibold text-brand sm:max-w-none sm:px-2.5 sm:text-xs">
               <span className="h-1.5 w-1.5 rounded-full bg-brand animate-pulse" />
-              {isAdmin ? "Admin Portal" : "Moderator Panel"}
+              <span className="sm:hidden">{isAdmin ? "Admin" : "Moderator"}</span>
+              <span className="hidden sm:inline">{isAdmin ? "Admin Portal" : "Moderator Panel"}</span>
             </span>
           </div>
 
-          <div className="flex items-center gap-1 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             {user && (
               <div className="flex items-center gap-1 rounded-xl px-1 py-1.5 text-xs sm:gap-2 sm:bg-tile sm:px-3">
                 <span className="hidden font-semibold text-ink md:inline">{user.name}</span>
@@ -61,14 +62,15 @@ export default function AdminLayout() {
                   className="ml-1 whitespace-nowrap text-mute hover:text-red-500 text-xs font-medium"
                   title="Sign Out"
                 >
-                  Logout
+                  <span className="sm:hidden">Exit</span>
+                  <span className="hidden sm:inline">Logout</span>
                 </button>
               </div>
             )}
             <ThemeToggle />
             <Link
               to="/"
-              className="btn-outline h-10 px-3.5 text-sm font-medium gap-1.5"
+              className="btn-outline h-10 gap-1.5 px-2.5 text-sm font-medium sm:px-3.5"
               title="Return to Customer Storefront"
             >
               <Icon name="store" className="h-4 w-4" />
