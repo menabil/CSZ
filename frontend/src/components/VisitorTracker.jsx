@@ -16,30 +16,39 @@ export default function VisitorTracker() {
   const { loading, user } = useAuth();
   const { pathname } = useLocation();
   const visitorIdRef = useRef(null);
-  const visitorRoleRef = useRef(null);
   const warningLoggedRef = useRef(false);
 
   useEffect(() => {
     if (loading) return undefined;
 
-    const role = user?.role || "guest";
-    if (!visitorIdRef.current || visitorRoleRef.current !== role) {
+    if (!visitorIdRef.current) {
       let storedVisitorId = null;
       try {
-        if (sessionStorage.getItem("csz-visitor-role") === role) {
-          storedVisitorId = sessionStorage.getItem("csz-visitor-id");
-        }
+        storedVisitorId = localStorage.getItem("csz-visitor-id");
       } catch {
-        storedVisitorId = null;
+        // Continue with session storage when persistent storage is blocked.
+      }
+      if (!storedVisitorId) {
+        try {
+          storedVisitorId = sessionStorage.getItem("csz-visitor-id");
+        } catch {
+          // Use an in-memory ID if browser storage is unavailable.
+        }
       }
 
-      visitorIdRef.current = storedVisitorId || createVisitorId();
-      visitorRoleRef.current = role;
+      if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(storedVisitorId || "")) {
+        storedVisitorId = createVisitorId();
+      }
+      visitorIdRef.current = storedVisitorId;
       try {
-        sessionStorage.setItem("csz-visitor-role", role);
-        sessionStorage.setItem("csz-visitor-id", visitorIdRef.current);
+        localStorage.setItem("csz-visitor-id", storedVisitorId);
       } catch {
-        // The in-memory visitor ID still works when session storage is unavailable.
+        // Session storage may still be available.
+      }
+      try {
+        sessionStorage.setItem("csz-visitor-id", storedVisitorId);
+      } catch {
+        // The in-memory visitor ID still works when browser storage is unavailable.
       }
     }
 
@@ -67,7 +76,7 @@ export default function VisitorTracker() {
       window.clearInterval(interval);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [loading, pathname, user?.role]);
+  }, [loading, pathname, user?._id, user?.role]);
 
   return null;
 }

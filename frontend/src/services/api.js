@@ -180,7 +180,9 @@ export const api = {
         method: "POST",
         body: JSON.stringify({ visitorId }),
       }),
-    getVisitorStats: (range = "24h") =>
-      request(`/analytics/visitors?range=${encodeURIComponent(range)}`),
+    getVisitorStats: (range = "24h", timeZone = "UTC") =>
+      request(
+        `/analytics/visitors?range=${encodeURIComponent(range)}&timeZone=${encodeURIComponent(timeZone)}`
+      ),
   },
 };

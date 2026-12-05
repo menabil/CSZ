@@ -4,9 +4,7 @@ import { api } from "../services/api";
 
 const ROLES = [
   { key: "guest", label: "Guest", color: "#64748b" },
-  { key: "user", label: "User", color: "#10b981" },
-  { key: "moderator", label: "Moderator", color: "#8b5cf6" },
-  { key: "admin", label: "Admin", color: "#3b82f6" },
+  { key: "user", label: "Signed-in users", color: "#10b981" },
 ];
 
 const RANGES = [
@@ -19,43 +17,6 @@ const RANGES = [
   { value: "30d", label: "Last 30 days" },
   { value: "90d", label: "Last 90 days" },
 ];
-
-const RANGE_INTERVALS = {
-  "1h": { count: 12, stepMs: 5 * 60 * 1000 },
-  "6h": { count: 6, stepMs: 60 * 60 * 1000 },
-  "12h": { count: 12, stepMs: 60 * 60 * 1000 },
-  "24h": { count: 24, stepMs: 60 * 60 * 1000 },
-  "7d": { count: 7, stepMs: 24 * 60 * 60 * 1000 },
-  "14d": { count: 14, stepMs: 24 * 60 * 60 * 1000 },
-  "30d": { count: 30, stepMs: 24 * 60 * 60 * 1000 },
-  "90d": { count: 90, stepMs: 24 * 60 * 60 * 1000 },
-};
-
-const CHART = { width: 720, height: 260, left: 42, right: 16, top: 16, bottom: 30 };
-
-const normalizeSeries = (series, range, active) => {
-  if (!series.length) return series;
-
-  const { count, stepMs } = RANGE_INTERVALS[range];
-  const lastTimestamp = Date.parse(series[series.length - 1].timestamp);
-  const seriesByTimestamp = new Map(
-    series.map((point) => [Date.parse(point.timestamp), point])
-  );
-  const firstTimestamp = lastTimestamp - count * stepMs;
-
-  return Array.from({ length: count + 1 }, (_, index) => {
-    const timestamp = firstTimestamp + index * stepMs;
-    const point = seriesByTimestamp.get(timestamp);
-    return {
-      timestamp: new Date(timestamp).toISOString(),
-      guest: point?.guest || 0,
-      user: point?.user || 0,
-      moderator: point?.moderator || 0,
-      admin: point?.admin || 0,
-      ...(index === count ? active : {}),
-    };
-  });
-};
 
 const formatAxisLabel = (timestamp, range) => {
   const date = new Date(timestamp);
@@ -71,31 +32,204 @@ const formatAxisLabel = (timestamp, range) => {
   return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 };
 
-export default function VisitorAnalyticsChart() {
-  const [range, setRange] = useState("24h");
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [retryToken, setRetryToken] = useState(0);
+function VisitorRoleChart({ role, series, range, periodCount }) {
   const chartRef = useRef(null);
-  const [chartWidth, setChartWidth] = useState(CHART.width);
-  const hasChartData = data !== null;
+  const [chartWidth, setChartWidth] = useState(360);
+  const [hoverIndex, setHoverIndex] = useState(null);
+  const chart = { width: chartWidth, height: 150, left: 30, right: 12, top: 10, bottom: 24 };
+  const plotWidth = chart.width - chart.left - chart.right;
+  const plotHeight = chart.height - chart.top - chart.bottom;
+  const maxValue = Math.max(1, ...series.map((point) => point[role.key] || 0));
+  const xForIndex = (index) =>
+    chart.left + (series.length <= 1 ? plotWidth / 2 : (index / (series.length - 1)) * plotWidth);
+  const yForValue = (value) => chart.top + plotHeight - ((value || 0) / maxValue) * plotHeight;
+  const tickCount = Math.min(8, series.length);
+  const tickIndexes = Array.from({ length: tickCount }, (_, index) =>
+    tickCount <= 1 ? 0 : Math.round((index * (series.length - 1)) / (tickCount - 1))
+  );
 
   useEffect(() => {
     const svg = chartRef.current;
     if (!svg || typeof ResizeObserver === "undefined") return undefined;
 
     const updateWidth = () => {
-      if (svg.clientWidth && svg.clientHeight) {
-        setChartWidth((svg.clientWidth * CHART.height) / svg.clientHeight);
-      }
+      if (svg.clientWidth) setChartWidth(svg.clientWidth);
     };
     const observer = new ResizeObserver(updateWidth);
     observer.observe(svg);
     updateWidth();
-
     return () => observer.disconnect();
-  }, [hasChartData]);
+  }, []);
+
+  const setHoveredIndex = (event, index) => {
+    const svg = chartRef.current;
+    const rect = svg?.getBoundingClientRect();
+    if (!rect?.width || !series.length) return;
+
+    if (typeof index === "number") {
+      setHoverIndex(index);
+      return;
+    }
+
+    const pointerX = ((event.clientX - rect.left) / rect.width) * chart.width;
+    setHoverIndex(
+      Math.max(
+        0,
+        Math.min(
+          series.length - 1,
+          Math.round(((pointerX - chart.left) / plotWidth) * (series.length - 1))
+        )
+      )
+    );
+  };
+
+  const hoveredPoint = hoverIndex === null ? null : series[hoverIndex];
+
+  return (
+    <article className="min-w-0 rounded-xl border border-line/60 bg-tile/20 p-3 sm:p-4">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: role.color }} />
+          <h3 className="truncate text-sm font-semibold">{role.label}</h3>
+        </div>
+        <div className="shrink-0 text-right">
+          <div className="text-xl font-bold tabular-nums" style={{ color: role.color }}>
+            {periodCount}
+          </div>
+          <div className="text-[10px] text-mute">visitors this period</div>
+        </div>
+      </div>
+
+      <svg
+        ref={chartRef}
+        viewBox={`0 0 ${chart.width} ${chart.height}`}
+        className="mt-2 block h-36 w-full"
+        role="img"
+        aria-label={`${role.label} visitor activity for ${RANGES.find((option) => option.value === range)?.label}`}
+        onPointerLeave={() => setHoverIndex(null)}
+      >
+        {[0, maxValue].map((value) => {
+          const y = yForValue(value);
+          return (
+            <g key={value}>
+              <line
+                x1={chart.left}
+                x2={chart.width - chart.right}
+                y1={y}
+                y2={y}
+                stroke="currentColor"
+                strokeOpacity="0.12"
+              />
+              <text
+                x={chart.left - 6}
+                y={y + 3}
+                textAnchor="end"
+                fill="currentColor"
+                opacity="0.55"
+                fontSize="9"
+              >
+                {value}
+              </text>
+            </g>
+          );
+        })}
+        {tickIndexes.map((index) => (
+          <text
+            key={index}
+            x={xForIndex(index)}
+            y={chart.height - 4}
+            textAnchor={index === 0 ? "start" : index === series.length - 1 ? "end" : "middle"}
+            fill="currentColor"
+            opacity="0.55"
+            fontSize="9"
+          >
+            {formatAxisLabel(series[index].timestamp, range)}
+          </text>
+        ))}
+        {hoverIndex !== null && (
+          <line
+            x1={xForIndex(hoverIndex)}
+            x2={xForIndex(hoverIndex)}
+            y1={chart.top}
+            y2={chart.height - chart.bottom}
+            stroke="currentColor"
+            strokeOpacity="0.2"
+          />
+        )}
+        <polyline
+          points={series.map((point, index) => `${xForIndex(index)},${yForValue(point[role.key])}`).join(" ")}
+          fill="none"
+          stroke={role.color}
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+        />
+        {series.length > 0 && (
+          <polyline
+            points={series.map((point, index) => `${xForIndex(index)},${yForValue(point[role.key])}`).join(" ")}
+            fill="none"
+            stroke="currentColor"
+            strokeOpacity="0"
+            strokeWidth="14"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            pointerEvents="stroke"
+            className="cursor-crosshair"
+            onPointerMove={(event) => setHoveredIndex(event)}
+          />
+        )}
+        {series.map((point, index) => point[role.key] > 0 && (
+          <circle
+            key={index}
+            cx={xForIndex(index)}
+            cy={yForValue(point[role.key])}
+            r={hoverIndex === index ? 4 : 2.5}
+            fill={role.color}
+            stroke="currentColor"
+            strokeOpacity="0.65"
+            strokeWidth="1"
+            className="cursor-pointer"
+            aria-label={`${role.label}: ${point[role.key]} visitors at ${formatAxisLabel(point.timestamp, range)}`}
+            onPointerEnter={(event) => setHoveredIndex(event, index)}
+            onPointerMove={(event) => setHoveredIndex(event, index)}
+          />
+        ))}
+        {hoveredPoint && (
+          <circle
+            cx={xForIndex(hoverIndex)}
+            cy={yForValue(hoveredPoint[role.key])}
+            r="4"
+            fill={role.color}
+            stroke="currentColor"
+            strokeWidth="1.5"
+            pointerEvents="none"
+          />
+        )}
+      </svg>
+
+      <div className="mt-1 flex min-h-9 items-center justify-between gap-2 rounded-lg bg-card/60 px-2.5 py-1.5 text-xs">
+        {hoveredPoint ? (
+          <>
+            <span className="truncate text-mute">{formatAxisLabel(hoveredPoint.timestamp, range)}</span>
+            <span className="shrink-0 font-semibold tabular-nums" style={{ color: role.color }}>
+              {hoveredPoint[role.key]} visitors
+            </span>
+          </>
+        ) : (
+          <span className="text-mute">Hover over the chart for details</span>
+        )}
+      </div>
+    </article>
+  );
+}
+
+export default function VisitorAnalyticsChart() {
+  const [range, setRange] = useState("24h");
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [retryToken, setRetryToken] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -108,12 +242,13 @@ export default function VisitorAnalyticsChart() {
     const loadStats = async () => {
       requestSucceeded = false;
       try {
-        const result = await api.analytics.getVisitorStats(range);
+        const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+        const result = await api.analytics.getVisitorStats(range, timeZone);
         if (!result?.success) throw new Error(result?.message || "Could not load visitor analytics");
         if (!cancelled) {
           setData({
             ...result,
-            series: normalizeSeries(result.series || [], range, result.active || {}),
+            series: result.series || [],
           });
           requestSucceeded = true;
         }
@@ -143,24 +278,6 @@ export default function VisitorAnalyticsChart() {
   }, [range, retryToken]);
 
   const series = data?.series || [];
-  const chart = { ...CHART, width: chartWidth };
-  const plotWidth = chart.width - chart.left - chart.right;
-  const plotHeight = CHART.height - CHART.top - CHART.bottom;
-  const maxValue = Math.max(
-    1,
-    ...series.flatMap((point) => ROLES.map((role) => point[role.key] || 0))
-  );
-  const xForIndex = (index) =>
-    chart.left + (series.length <= 1 ? plotWidth / 2 : (index / (series.length - 1)) * plotWidth);
-  const yForValue = (value) => CHART.top + plotHeight - ((value || 0) / maxValue) * plotHeight;
-  const yTickCount = Math.min(7, maxValue + 1);
-  const yTickValues = Array.from({ length: yTickCount }, (_, index) =>
-    Math.round((index * maxValue) / (yTickCount - 1))
-  ).reverse();
-  const xTickCount = Math.min(8, series.length);
-  const xTickIndexes = Array.from({ length: xTickCount }, (_, index) =>
-    xTickCount <= 1 ? 0 : Math.round((index * (series.length - 1)) / (xTickCount - 1))
-  );
 
   return (
     <section className="min-w-0 rounded-2xl border border-line bg-card p-4 shadow-soft sm:p-5">
@@ -168,13 +285,9 @@ export default function VisitorAnalyticsChart() {
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <h2 className="text-base font-bold sm:text-lg">Website Visitors</h2>
-            <span className="inline-flex items-center gap-1 rounded-full bg-green-500/10 px-2 py-0.5 text-[10px] font-semibold text-green-600 dark:text-green-400">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-green-500" />
-              LIVE
-            </span>
           </div>
           <p className="mt-1 text-xs text-mute">
-            Active viewers by account type, sampled every 5 minutes across the selected period.
+            Unique visitors over the selected period. Admin and moderator accounts are included with signed-in users.
           </p>
         </div>
       </div>
@@ -201,100 +314,70 @@ export default function VisitorAnalyticsChart() {
 
       {data && (
         <>
-          <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
-            <div className="rounded-xl bg-tile/60 p-3">
-              <div className="text-[10px] font-semibold uppercase text-mute">Total visits</div>
-              <div className="mt-1 text-2xl font-bold">{data.totalVisits}</div>
-            </div>
-            {ROLES.map((role) => (
-              <div key={role.key} className="rounded-xl bg-tile/60 p-3">
-                <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase text-mute">
-                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: role.color }} />
-                  {role.label} now
-                </div>
-                <div className="mt-1 text-2xl font-bold">{data.active[role.key]}</div>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line/60 bg-tile/50 p-4">
+            <div>
+              <div className="text-[10px] font-semibold uppercase tracking-wide text-mute">
+                Total visitors
               </div>
-            ))}
+              <div className="mt-1 text-3xl font-bold tabular-nums">{data.totalVisits}</div>
+              <div className="mt-0.5 text-xs text-mute">
+                Unique visitors during {RANGES.find((option) => option.value === range)?.label.toLowerCase()}
+              </div>
+            </div>
+            <div className="rounded-full border border-line/60 bg-card px-3 py-1.5 text-xs font-medium text-mute">
+              {RANGES.find((option) => option.value === range)?.label}
+            </div>
           </div>
 
-          <div className="mt-4">
-            <svg
-              ref={chartRef}
-              viewBox={`0 0 ${chart.width} ${chart.height}`}
-              className="block h-56 w-full overflow-visible"
-              role="img"
-              aria-label={`Visitor sessions by role, ${RANGES.find((option) => option.value === range)?.label}`}
-            >
-              {yTickValues.map((value) => {
-                const y = yForValue(value);
-                return (
-                  <g key={value}>
-                    <line x1={chart.left} x2={chart.width - chart.right} y1={y} y2={y} stroke="currentColor" strokeOpacity="0.12" />
-                    <text x={chart.left - 8} y={y + 4} textAnchor="end" fill="currentColor" opacity="0.55" fontSize="10">
-                      {value}
-                    </text>
-                  </g>
-                );
-              })}
-              {series.length > 0 && xTickIndexes.map((index) => {
-                const x = xForIndex(index);
-                return (
-                  <text
-                    key={index}
-                    x={x}
-                    y={CHART.height - 5}
-                    textAnchor={index === 0 ? "start" : index === series.length - 1 ? "end" : "middle"}
-                    fill="currentColor"
-                    opacity="0.55"
-                    fontSize="10"
-                  >
-                    {formatAxisLabel(series[index].timestamp, range)}
-                  </text>
-                );
-              })}
+          <div className="mt-5">
+            <div className="mb-3">
+              <h3 className="text-sm font-bold">Unique visitors by identity</h3>
+              <p className="mt-0.5 text-xs text-mute">
+                Returning visitors are counted once. Admins and moderators are grouped with signed-in users.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {ROLES.map((role) => (
-                <polyline
+                <VisitorRoleChart
                   key={role.key}
-                  points={series.map((point, index) => `${xForIndex(index)},${yForValue(point[role.key])}`).join(" ")}
-                  fill="none"
-                  stroke={role.color}
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  vectorEffect="non-scaling-stroke"
+                  role={role}
+                  series={series}
+                  range={range}
+                  periodCount={series.reduce((total, point) => total + (point[role.key] || 0), 0)}
                 />
               ))}
-            </svg>
+            </div>
           </div>
 
-          <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <label className="flex w-full items-center gap-2 text-xs font-medium text-mute sm:w-auto sm:shrink-0">
-              <span className="shrink-0">Period</span>
-              <select
-                value={range}
-                onChange={(event) => setRange(event.target.value)}
-                className="input h-9 w-full min-w-0 flex-1 text-xs sm:w-44 sm:flex-none"
-                aria-label="Visitor chart period"
-              >
-                {RANGES.map((option) => (
-                  <option key={option.value} value={option.value}>{option.label}</option>
-                ))}
-              </select>
-            </label>
-            <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-mute">
-              {ROLES.map((role) => (
-                <span key={role.key} className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: role.color }} />
-                  {role.label}
-                </span>
-              ))}
+          <div className="mt-4 flex flex-col gap-2 border-t border-line/60 pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <div className="text-sm font-semibold">Time period</div>
+              <div className="text-xs text-mute">Choose the history shown in each chart.</div>
             </div>
+            <select
+              value={range}
+              onChange={(event) => setRange(event.target.value)}
+              className="input h-10 w-full text-sm sm:w-52"
+              aria-label="Visitor chart period"
+            >
+              {RANGES.map((option) => (
+                <option key={option.value} value={option.value}>{option.label}</option>
+              ))}
+            </select>
           </div>
         </>
       )}
 
       {loading && !data && (
-        <div className="py-12 text-center text-sm text-mute">Loading visitor analytics...</div>
+        <div className="mt-4 animate-pulse">
+          <div className="h-24 rounded-xl bg-tile/50" />
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {Array.from({ length: 2 }, (_, index) => (
+              <div key={index} className="h-44 rounded-xl bg-tile/40" />
+            ))}
+          </div>
+          <p className="mt-3 text-center text-xs text-mute">Loading visitor analytics...</p>
+        </div>
       )}
     </section>
   );
