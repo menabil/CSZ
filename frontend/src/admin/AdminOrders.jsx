@@ -64,11 +64,11 @@ export default function AdminOrders() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-5 sm:space-y-6">
       {/* Page Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Customer Orders</h1>
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Customer Orders</h1>
           <p className="mt-1 text-sm text-mute">
             Review incoming orders, process shipments, and view customer purchase details.
           </p>
@@ -79,15 +79,15 @@ export default function AdminOrders() {
       </div>
 
       {/* Controls: Search & Status Filters */}
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        {/* Status Filter Tabs */}
-        <div className="flex flex-wrap gap-1.5 rounded-xl border border-line bg-card p-1">
+      <div className="flex min-w-0 flex-col gap-3">
+        <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          {/* Status Filter Tabs */}
+          <div className="flex w-full max-w-full gap-1.5 overflow-x-auto whitespace-nowrap rounded-xl border border-line bg-card p-1 no-scrollbar lg:w-auto lg:flex-wrap lg:overflow-visible">
           {STATUSES.map((st) => (
             <button
               key={st}
               onClick={() => setFilterStatus(st)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+              className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                 filterStatus === st
                   ? "bg-brand text-onbrand shadow-soft"
                   : "text-mute hover:text-ink hover:bg-tile"
@@ -101,25 +101,25 @@ export default function AdminOrders() {
               )}
             </button>
           ))}
-        </div>
+          </div>
 
-        {/* Search Input */}
-        <div className="relative min-w-[260px]">
-          <Icon name="search" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-mute" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by ID, name, phone, item…"
-            className="input h-10 pl-9 text-xs"
-          />
+          {/* Search Input */}
+          <div className="relative w-full min-w-0 lg:w-72 lg:shrink-0">
+            <Icon name="search" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-mute" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search by ID, name, phone, item…"
+              className="input h-10 w-full pl-9 text-xs"
+            />
+          </div>
         </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
           <select
             value={paymentFilter}
             onChange={(e) => setPaymentFilter(e.target.value)}
-            className="input h-9 w-auto text-xs"
+            className="input col-span-2 h-9 w-full min-w-0 text-xs sm:col-span-1 sm:w-auto"
             aria-label="Filter orders by payment method"
           >
             <option value="All">All Payment Methods</option>
@@ -127,23 +127,23 @@ export default function AdminOrders() {
             <option value="bkash">bKash</option>
             <option value="card">Card</option>
           </select>
-          <label className="flex items-center gap-2 text-xs text-mute">
+          <label className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-2 text-xs text-mute">
             From
             <input
               type="date"
               value={dateFrom}
               onChange={(e) => setDateFrom(e.target.value)}
-              className="input h-9 w-auto text-xs"
+              className="input h-9 w-full min-w-0 text-xs sm:w-auto"
               aria-label="Orders from date"
             />
           </label>
-          <label className="flex items-center gap-2 text-xs text-mute">
+          <label className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-2 text-xs text-mute">
             To
             <input
               type="date"
               value={dateTo}
               onChange={(e) => setDateTo(e.target.value)}
-              className="input h-9 w-auto text-xs"
+              className="input h-9 w-full min-w-0 text-xs sm:w-auto"
               aria-label="Orders to date"
             />
           </label>
@@ -163,8 +163,82 @@ export default function AdminOrders() {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+          <>
+            <div className="space-y-3 p-3 lg:hidden">
+              {filteredOrders.map((ord) => (
+                <article key={ord.id} className="space-y-3 rounded-xl border border-line p-3 sm:p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <button
+                        onClick={() => setSelectedOrder(ord)}
+                        className="block max-w-full break-all text-left font-mono text-sm font-semibold text-brand hover:underline"
+                      >
+                        {ord.id}
+                      </button>
+                      <div className="text-[11px] font-normal uppercase text-mute">{ord.payment}</div>
+                    </div>
+                    <div className="shrink-0 text-right text-xs text-mute">{formatDate(ord.createdAt)}</div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-2 border-y border-line py-3 text-xs">
+                    <div className="min-w-0">
+                      <div className="text-[10px] font-semibold uppercase text-mute">Customer</div>
+                      <div className="truncate font-semibold">{ord.customer?.name || "Customer"}</div>
+                      <div className="truncate text-mute">{ord.customer?.phone}</div>
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-[10px] font-semibold uppercase text-mute">Items</div>
+                      <div className="font-medium">{ord.items?.length || 0} item(s)</div>
+                      <div className="truncate text-mute">{ord.items?.map((item) => item.name).join(", ")}</div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] font-semibold uppercase text-mute">Total</div>
+                      <div className="font-bold">{money(ord.total)}</div>
+                    </div>
+                    <div className="min-w-0">
+                      <label htmlFor={`mobile-order-status-${ord.id}`} className="text-[10px] font-semibold uppercase text-mute">
+                        Status
+                      </label>
+                      <select
+                        id={`mobile-order-status-${ord.id}`}
+                        value={ord.status}
+                        onChange={(e) => updateOrderStatus(ord.id, e.target.value)}
+                        className={`mt-1 w-full rounded-lg border px-2 py-1.5 text-xs font-semibold focus:outline-none ${statusColor(ord.status)}`}
+                      >
+                        <option value="Pending">Pending</option>
+                        <option value="Processing">Processing</option>
+                        <option value="Shipped">Shipped</option>
+                        <option value="Delivered">Delivered</option>
+                        <option value="Cancelled">Cancelled</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end gap-2">
+                    <button
+                      onClick={() => setSelectedOrder(ord)}
+                      className="btn-outline h-8 px-3 text-xs font-medium"
+                    >
+                      View details
+                    </button>
+                    <button
+                      onClick={() => {
+                        if (window.confirm(`Delete order ${ord.id}?`)) {
+                          deleteOrder(ord.id);
+                        }
+                      }}
+                      className="btn-outline grid h-8 w-8 place-items-center text-mute hover:text-red-500"
+                      title="Delete order"
+                      aria-label={`Delete order ${ord.id}`}
+                    >
+                      <Icon name="trash" className="h-4 w-4" />
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <div className="hidden overflow-x-auto lg:block">
+            <table className="w-full min-w-[900px] text-left text-sm">
               <thead className="border-b border-line bg-tile/40 text-xs font-semibold uppercase text-mute">
                 <tr>
                   <th className="px-5 py-3.5">Order</th>
@@ -252,14 +326,15 @@ export default function AdminOrders() {
                 ))}
               </tbody>
             </table>
-          </div>
+            </div>
+          </>
         )}
       </div>
 
       {/* Order Detail Modal */}
       {selectedOrder && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4 overflow-y-auto">
-          <div className="relative w-full max-w-xl rounded-3xl border border-line bg-card p-6 shadow-lift my-8 animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/60 p-2 sm:p-4">
+          <div className="relative my-auto max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-line bg-card p-4 shadow-lift sm:rounded-3xl sm:p-6 animate-in fade-in zoom-in-95 duration-200">
             <button
               onClick={() => setSelectedOrder(null)}
               className="absolute right-5 top-5 grid h-9 w-9 place-items-center rounded-lg hover:bg-tile text-mute hover:text-ink"
@@ -268,20 +343,20 @@ export default function AdminOrders() {
             </button>
 
             {/* Modal Header */}
-            <div className="flex items-center gap-3">
+            <div className="flex min-w-0 items-center gap-3 pr-10">
               <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand/10 text-brand">
                 <Icon name="bag" className="h-5 w-5" />
               </span>
-              <div>
-                <h2 className="text-xl font-bold">Order Details</h2>
-                <p className="text-xs text-mute font-mono">
+              <div className="min-w-0">
+                <h2 className="text-lg font-bold sm:text-xl">Order Details</h2>
+                <p className="break-words text-xs text-mute font-mono">
                   {selectedOrder.id} • Placed {formatDate(selectedOrder.createdAt)}
                 </p>
               </div>
             </div>
 
             {/* Status Change Bar */}
-            <div className="mt-5 flex items-center justify-between rounded-xl bg-tile p-3">
+            <div className="mt-5 flex flex-col gap-2 rounded-xl bg-tile p-3 sm:flex-row sm:items-center sm:justify-between">
               <span className="text-xs font-semibold text-mute">Order Status:</span>
               <div className="flex items-center gap-2">
                 <select
@@ -309,17 +384,17 @@ export default function AdminOrders() {
                 <div className="font-semibold text-mute uppercase tracking-wider text-[10px]">
                   Customer Contact
                 </div>
-                <div className="mt-1 font-semibold text-sm text-ink">
+                <div className="mt-1 break-words font-semibold text-sm text-ink">
                   {selectedOrder.customer?.name}
                 </div>
                 <div className="mt-0.5 text-mute">{selectedOrder.customer?.phone}</div>
-                <div className="text-mute">{selectedOrder.customer?.email}</div>
+                <div className="break-all text-mute">{selectedOrder.customer?.email}</div>
               </div>
               <div>
                 <div className="font-semibold text-mute uppercase tracking-wider text-[10px]">
                   Delivery Address
                 </div>
-                <div className="mt-1 text-ink">{selectedOrder.customer?.address}</div>
+                <div className="mt-1 break-words text-ink">{selectedOrder.customer?.address}</div>
                 <div className="text-mute">
                   {selectedOrder.customer?.city}{" "}
                   {selectedOrder.customer?.postcode && `(${selectedOrder.customer?.postcode})`}
@@ -342,7 +417,7 @@ export default function AdminOrders() {
               </div>
               <ul className="divide-y divide-line rounded-xl border border-line">
                 {selectedOrder.items?.map((item, idx) => (
-                  <li key={idx} className="flex items-center gap-3 p-3">
+                  <li key={idx} className="flex items-start gap-2 p-2.5 sm:items-center sm:gap-3 sm:p-3">
                     <img
                       src={item.image || categoryImages[item.category] || categoryImages["Processors"]}
                       alt=""
@@ -355,7 +430,7 @@ export default function AdminOrders() {
                         {money(item.price)} × {item.qty}
                       </div>
                     </div>
-                    <div className="font-bold text-sm text-ink">
+                    <div className="shrink-0 text-right text-xs font-bold text-ink sm:text-sm">
                       {money(item.price * item.qty)}
                     </div>
                   </li>

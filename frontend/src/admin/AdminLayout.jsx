@@ -18,28 +18,29 @@ export default function AdminLayout() {
   const allLinks = [
     ...(isAdmin
       ? [
-          { to: "/admin", label: "Dashboard", icon: "chart", end: true },
-          { to: "/admin/orders", label: "Orders", icon: "bag", badge: stats.pendingCount },
+          { to: "/admin", label: "Dashboard", mobileLabel: "Home", icon: "chart", end: true },
+          { to: "/admin/orders", label: "Orders", mobileLabel: "Orders", icon: "bag", badge: stats.pendingCount },
         ]
       : []),
     {
       to: "/admin/products",
       label: "Products & Stock",
+      mobileLabel: "Products",
       icon: "box",
       badge: stats.outOfStockCount > 0 ? stats.outOfStockCount : null,
       alert: true,
       end: isModerator, // default landing for moderator
     },
     ...(isAdmin
-      ? [{ to: "/admin/users", label: "Users & Roles", icon: "user" }]
+      ? [{ to: "/admin/users", label: "Users & Roles", mobileLabel: "Users", icon: "user" }]
       : []),
   ];
 
   return (
-    <div className="min-h-screen bg-page text-ink antialiased">
+    <div className="min-h-screen bg-page pb-24 text-ink antialiased sm:pb-0">
       {/* Admin Top Header */}
       <header className="sticky top-0 z-30 border-b border-line bg-card/95 backdrop-blur">
-        <div className="container-x flex h-16 items-center justify-between gap-4">
+        <div className="container-x flex h-16 items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-3">
             <Logo />
             <span className="hidden items-center gap-1.5 rounded-full bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-brand sm:inline-flex">
@@ -48,16 +49,16 @@ export default function AdminLayout() {
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
             {user && (
-              <div className="hidden sm:flex items-center gap-2 rounded-xl bg-tile px-3 py-1.5 text-xs">
-                <span className="font-semibold text-ink">{user.name}</span>
-                <span className="rounded-md bg-brand/10 px-1.5 py-0.5 font-bold uppercase text-[10px] text-brand">
+              <div className="flex items-center gap-1 rounded-xl px-1 py-1.5 text-xs sm:gap-2 sm:bg-tile sm:px-3">
+                <span className="hidden font-semibold text-ink md:inline">{user.name}</span>
+                <span className="hidden rounded-md bg-brand/10 px-1.5 py-0.5 font-bold uppercase text-[10px] text-brand sm:inline">
                   {user.role}
                 </span>
                 <button
                   onClick={handleLogout}
-                  className="ml-1 text-mute hover:text-red-500 text-xs font-medium"
+                  className="ml-1 whitespace-nowrap text-mute hover:text-red-500 text-xs font-medium"
                   title="Sign Out"
                 >
                   Logout
@@ -77,7 +78,7 @@ export default function AdminLayout() {
         </div>
 
         {/* Admin Navigation Bar */}
-        <div className="border-t border-line/60 bg-tile/40 px-4 sm:px-6">
+        <div className="hidden border-t border-line/60 bg-tile/40 px-4 sm:block sm:px-6">
           <div className="container-x flex items-center gap-2 overflow-x-auto py-2 no-scrollbar">
             {allLinks.map((link) => (
               <NavLink
@@ -109,8 +110,43 @@ export default function AdminLayout() {
         </div>
       </header>
 
+      {/* Mobile App Navigation */}
+      <nav
+        aria-label="Admin navigation"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(0,0,0,0.08)] backdrop-blur sm:hidden"
+      >
+        <div className="mx-auto flex max-w-lg items-stretch justify-around">
+          {allLinks.map((link) => (
+            <NavLink
+              key={link.to}
+              to={link.to}
+              end={link.end}
+              className={({ isActive }) =>
+                `relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 py-2 text-[10px] font-medium transition ${
+                  isActive ? "text-brand" : "text-mute"
+                }`
+              }
+            >
+              <span className="relative">
+                <Icon name={link.icon} className="h-5 w-5" />
+                {link.badge ? (
+                  <span
+                    className={`absolute -right-2 -top-1 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[9px] font-bold text-white ${
+                      link.alert ? "bg-red-500" : "bg-amber-500"
+                    }`}
+                  >
+                    {link.badge}
+                  </span>
+                ) : null}
+              </span>
+              <span className="max-w-full truncate">{link.mobileLabel}</span>
+            </NavLink>
+          ))}
+        </div>
+      </nav>
+
       {/* Main Admin Content */}
-      <main className="container-x py-8">
+      <main className="container-x min-w-0 py-5 sm:py-8">
         <Outlet />
       </main>
 

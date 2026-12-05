@@ -220,16 +220,16 @@ export default function AdminProducts() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-5 sm:space-y-6">
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Products & Inventory</h1>
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Products & Inventory</h1>
           <p className="mt-1 text-sm text-mute">
             Add hardware products, upload product images to Cloudinary, and manage stock levels.
           </p>
         </div>
-        <button onClick={handleOpenAdd} className="btn-primary h-10 px-4 text-sm gap-2">
+        <button onClick={handleOpenAdd} className="btn-primary inline-flex h-10 w-full items-center justify-center gap-2 px-4 text-sm sm:w-auto">
           <Icon name="plus" className="h-4 w-4" /> Add Product
         </button>
       </div>
@@ -237,11 +237,11 @@ export default function AdminProducts() {
       {/* Filters & Search */}
       <div className="flex flex-col gap-3">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap gap-2">
+          <div className="grid min-w-0 grid-cols-2 gap-2 sm:flex sm:flex-wrap">
             <select
               value={selectedCat}
               onChange={(e) => setSelectedCat(e.target.value)}
-              className="input h-10 w-auto text-xs"
+              className="input h-10 w-full min-w-0 text-xs sm:w-auto"
             >
               <option value="All">All Categories</option>
               {categoryOptions.map((category) => <option key={category} value={category}>{category}</option>)}
@@ -250,7 +250,7 @@ export default function AdminProducts() {
             <select
               value={selectedBrand}
               onChange={(e) => setSelectedBrand(e.target.value)}
-              className="input h-10 w-auto text-xs"
+              className="input h-10 w-full min-w-0 text-xs sm:w-auto"
             >
               <option value="All">All Brands</option>
               {brands.map((brand) => <option key={brand} value={brand}>{brand}</option>)}
@@ -259,7 +259,7 @@ export default function AdminProducts() {
             <select
               value={stockFilter}
               onChange={(e) => setStockFilter(e.target.value)}
-              className="input h-10 w-auto text-xs"
+              className="input col-span-2 h-10 w-full min-w-0 text-xs sm:col-span-1 sm:w-auto"
             >
               <option value="All">All Stock Levels</option>
               <option value="In">In Stock (&gt; 5)</option>
@@ -268,19 +268,19 @@ export default function AdminProducts() {
             </select>
           </div>
 
-          <div className="relative min-w-[260px]">
+          <div className="relative w-full min-w-0 lg:w-72 lg:shrink-0">
             <Icon name="search" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-mute" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search products, brands, specs…"
-              className="input h-10 pl-9 text-xs"
+              className="input h-10 w-full pl-9 text-xs"
             />
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium text-mute">Price range:</span>
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+          <span className="col-span-2 text-xs font-medium text-mute sm:col-span-1">Price range:</span>
           <input
             type="number"
             min="0"
@@ -288,7 +288,7 @@ export default function AdminProducts() {
             value={minPrice}
             onChange={(e) => setMinPrice(e.target.value)}
             placeholder="Min"
-            className="input h-9 w-24 text-xs"
+            className="input h-9 w-full min-w-0 text-xs sm:w-24"
           />
           <input
             type="number"
@@ -297,14 +297,122 @@ export default function AdminProducts() {
             value={maxPrice}
             onChange={(e) => setMaxPrice(e.target.value)}
             placeholder="Max"
-            className="input h-9 w-24 text-xs"
+            className="input h-9 w-full min-w-0 text-xs sm:w-24"
           />
         </div>
       </div>
 
       {/* Products Table */}
       <div className="overflow-hidden rounded-2xl border border-line bg-card shadow-soft">
-        <div className="overflow-x-auto">
+        {filtered.length === 0 ? (
+          <div className="py-12 text-center">
+            <Icon name="box" className="mx-auto h-10 w-10 text-mute/50" />
+            <p className="mt-3 font-semibold">No products found</p>
+            <p className="mt-1 text-xs text-mute">Try changing your search or filters.</p>
+          </div>
+        ) : (
+          <>
+            <div className="grid gap-3 p-3 sm:grid-cols-2 lg:hidden">
+              {filtered.map((prod) => {
+                const isOut = prod.stock === 0;
+                const isLow = !isOut && prod.stock <= 5;
+                const prodId = prod._id || prod.id;
+
+                return (
+                  <article key={prodId} className="min-w-0 rounded-xl border border-line p-3">
+                    <div className="flex min-w-0 gap-3">
+                      <img
+                        src={prod.image || categoryImages[prod.category] || categoryImages["Processors"]}
+                        alt=""
+                        className="h-14 w-14 shrink-0 rounded-lg border border-line/40 bg-tile object-contain p-1"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-1">
+                          <span className="break-words text-sm font-semibold leading-tight text-ink">{prod.name}</span>
+                          {prod.image && (
+                            <span className="rounded bg-brand/10 px-1 py-0.5 text-[9px] font-bold uppercase text-brand">
+                              Image
+                            </span>
+                          )}
+                        </div>
+                        <div className="mt-0.5 truncate text-xs text-mute">{prod.brand} · {prod.category}</div>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 flex items-start justify-between gap-2 border-t border-line pt-3">
+                      <div className="min-w-0">
+                        <div className="font-semibold">{money(prod.price)}</div>
+                        {prod.oldPrice && (
+                          <div className="text-xs text-mute line-through">{money(prod.oldPrice)}</div>
+                        )}
+                        <span
+                          className={`mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                            isOut
+                              ? "bg-red-500/10 text-red-600 dark:text-red-400"
+                              : isLow
+                              ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                              : "bg-green-500/10 text-green-600 dark:text-green-400"
+                          }`}
+                        >
+                          <span className={`h-1.5 w-1.5 rounded-full ${isOut ? "bg-red-500" : isLow ? "bg-amber-500" : "bg-green-500"}`} />
+                          {isOut ? "Out of stock" : isLow ? `Low (${prod.stock})` : "In stock"}
+                        </span>
+                      </div>
+
+                      <div className="flex shrink-0 items-center gap-1">
+                        <button
+                          onClick={() => updateProductStock(prodId, prod.stock - 1)}
+                          disabled={prod.stock <= 0}
+                          className="grid h-8 w-8 place-items-center rounded-lg border border-line hover:bg-tile disabled:opacity-30"
+                          title="Decrease stock"
+                        >
+                          <Icon name="minus" className="h-3 w-3" />
+                        </button>
+                        <input
+                          type="number"
+                          min="0"
+                          value={prod.stock}
+                          onChange={(e) => updateProductStock(prodId, e.target.value)}
+                          aria-label={`Stock for ${prod.name}`}
+                          className="input h-8 w-12 px-1 text-center text-xs font-semibold"
+                        />
+                        <button
+                          onClick={() => updateProductStock(prodId, prod.stock + 1)}
+                          className="grid h-8 w-8 place-items-center rounded-lg border border-line hover:bg-tile"
+                          title="Increase stock"
+                        >
+                          <Icon name="plus" className="h-3 w-3" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 flex justify-end gap-2">
+                      <button
+                        onClick={() => handleOpenEdit(prod)}
+                        className="btn-outline grid h-8 w-8 place-items-center text-mute hover:text-brand"
+                        title="Edit product"
+                        aria-label={`Edit ${prod.name}`}
+                      >
+                        <Icon name="edit" className="h-4 w-4" />
+                      </button>
+                      <button
+                        onClick={() => {
+                          if (window.confirm(`Delete ${prod.name}?`)) {
+                            deleteProduct(prodId);
+                          }
+                        }}
+                        className="btn-outline grid h-8 w-8 place-items-center text-mute hover:text-red-500"
+                        title="Delete product"
+                        aria-label={`Delete ${prod.name}`}
+                      >
+                        <Icon name="trash" className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+            <div className="hidden overflow-x-auto lg:block">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-line bg-tile/40 text-xs font-semibold uppercase text-mute">
               <tr>
@@ -341,7 +449,7 @@ export default function AdminProducts() {
                             )}
                           </div>
                           <div className="text-xs text-mute">
-                            {prod.brand} • {prod.spec}
+                            {prod.brand}
                           </div>
                         </div>
                       </div>
@@ -426,13 +534,15 @@ export default function AdminProducts() {
               })}
             </tbody>
           </table>
-        </div>
+            </div>
+          </>
+        )}
       </div>
 
       {/* Add / Edit Product Modal */}
       {(isAdding || editingProduct) && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4 overflow-y-auto">
-          <div className="relative w-full max-w-lg rounded-3xl border border-line bg-card p-6 shadow-lift my-8 animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/60 p-2 sm:p-4">
+          <div className="relative my-auto max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-line bg-card p-4 shadow-lift sm:rounded-3xl sm:p-6 animate-in fade-in zoom-in-95 duration-200">
             <button
               onClick={() => {
                 setIsAdding(false);
@@ -443,7 +553,7 @@ export default function AdminProducts() {
               <Icon name="x" className="h-5 w-5" />
             </button>
 
-            <h2 className="text-xl font-bold">
+            <h2 className="pr-10 text-xl font-bold">
               {editingProduct ? "Edit Product" : "Add New Product"}
             </h2>
             <p className="text-xs text-mute mt-0.5">
@@ -609,7 +719,7 @@ export default function AdminProducts() {
 
               {/* Price Preview */}
               {form.price && Number(form.percentOff) > 0 && (
-                <div className="rounded-xl border border-line bg-tile/40 p-3 flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-tile/40 p-3">
                   <div className="text-xs text-mute">Price Preview:</div>
                   <div className="flex items-baseline gap-2">
                     <span className="text-lg font-bold text-green-500">
@@ -645,21 +755,21 @@ export default function AdminProducts() {
                 </select>
               </div>
 
-              <div className="mt-6 flex justify-end gap-3 pt-2">
+              <div className="mt-6 flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end sm:gap-3">
                 <button
                   type="button"
                   onClick={() => {
                     setIsAdding(false);
                     setEditingProduct(null);
                   }}
-                  className="btn-outline h-10 px-4 text-sm"
+                  className="btn-outline h-10 w-full px-4 text-sm sm:w-auto"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={uploading}
-                  className="btn-primary h-10 px-5 text-sm"
+                  className="btn-primary h-10 w-full px-5 text-sm sm:w-auto"
                 >
                   {editingProduct ? "Save Changes" : "Create Product"}
                 </button>
