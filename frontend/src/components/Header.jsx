@@ -4,7 +4,6 @@ import Icon from "./Icon";
 import Logo from "./Logo";
 import ThemeToggle from "./ThemeToggle";
 import { useCartContext } from "../context/CartContext";
-import { useTheme } from "../context/ThemeContext";
 import { useStore } from "../context/StoreContext";
 import { useAuth } from "../context/AuthContext";
 import { money } from "../utils/format";
@@ -18,7 +17,6 @@ const NAV = [
 
 export default function Header() {
   const { count, openCart } = useCartContext();
-  const { isDark, toggleTheme } = useTheme();
   const { stats, products } = useStore();
   const { user, isAuthenticated, isAdmin, isStaff, logout, openAuthModal } = useAuth();
   const navigate = useNavigate();
@@ -118,13 +116,13 @@ export default function Header() {
             </NavLink>
           ))}
         </nav>
-        {searchForm("ml-auto hidden max-w-sm flex-1 sm:block", "site-search-desktop")}
-        <div className="ml-auto flex items-center gap-2 sm:ml-0">
+        {searchForm("ml-auto hidden max-w-sm flex-1 lg:block", "site-search-desktop")}
+        <div className="ml-auto flex items-center gap-2 lg:ml-0">
           {/* Admin / Staff Portal Button */}
           {isStaff && (
             <Link
               to={isAdmin ? "/admin" : "/admin/products"}
-              className="btn-outline hidden h-10 px-2 text-xs font-semibold gap-1 md:inline-flex"
+              className="btn-outline hidden h-10 shrink-0 gap-1 px-2 text-xs font-semibold md:inline-flex"
               title="Store Management Portal"
             >
               <Icon name="chart" className="h-4 w-4 text-brand" />
@@ -139,7 +137,7 @@ export default function Header() {
 
           {/* User Auth Profile / Login Button */}
           {isAuthenticated && user ? (
-            <div className="relative">
+            <div className="relative hidden lg:block">
               <button
                 onClick={() => setUserDropdown(!userDropdown)}
                 className="btn-outline h-10 w-10 shrink-0 justify-center px-0"
@@ -197,17 +195,17 @@ export default function Header() {
           ) : (
             <button
               onClick={() => openAuthModal("login")}
-              className="btn-outline h-10 px-3 text-xs font-semibold gap-1.5"
+              className="btn-outline hidden h-10 gap-1.5 px-3 text-xs font-semibold lg:inline-flex"
             >
               <Icon name="user" className="h-4 w-4" />
               <span className="hidden sm:inline">Sign In</span>
             </button>
           )}
 
-          <ThemeToggle />
+          <ThemeToggle className="shrink-0" />
           <button
             onClick={openCart}
-            className="btn-outline relative h-10 w-10 px-0"
+            className="btn-outline relative hidden h-10 w-10 px-0 lg:inline-flex"
             aria-label={`Open cart, ${count} items`}
             title="Shopping Cart"
           >
@@ -220,42 +218,60 @@ export default function Header() {
           </button>
           <Link
             to="/build-pc"
-            className="btn-primary h-10 px-3 text-xs font-semibold sm:px-4 sm:text-sm gap-1.5"
+            className="btn-primary inline-flex h-10 shrink-0 gap-1.5 px-3 text-xs font-semibold sm:px-4 sm:text-sm"
           >
             <Icon name="chip" className="h-4 w-4" />
             <span className="hidden sm:inline">Build PC</span>
             <span className="sm:hidden">PC</span>
           </Link>
-          <button onClick={() => setMenu(!menu)} className="btn-outline h-10 w-10 px-0 lg:hidden" aria-label="Menu" aria-expanded={menu}>
+          <button
+            onClick={() => setMenu(!menu)}
+            className="btn-outline h-10 w-10 shrink-0 px-0 lg:hidden"
+            aria-label={menu ? "Close menu" : "Open menu"}
+            aria-expanded={menu}
+            aria-controls="mobile-navigation"
+          >
             <Icon name={menu ? "x" : "menu"} />
           </button>
         </div>
       </div>
       {menu && (
-        <div className="border-t border-line bg-card px-4 pb-4 pt-3 lg:hidden">
-          {searchForm("mb-3 sm:hidden", "site-search-mobile")}
+        <div id="mobile-navigation" className="border-t border-line bg-card px-4 pb-4 pt-3 lg:hidden">
+          {searchForm("mb-3 lg:hidden", "site-search-mobile")}
           <nav className="grid gap-1" aria-label="Mobile">
             {NAV.map((n) => (
               <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => `rounded-lg px-3 py-2.5 text-sm font-medium ${isActive ? "bg-tile text-brand" : "text-ink"}`}>
                 {n.label}
               </NavLink>
             ))}
-            <NavLink to="/build-pc" className={({ isActive }) => `rounded-lg px-3 py-2.5 text-sm font-medium flex items-center gap-2 ${isActive ? "bg-tile text-brand" : "text-ink"}`}>
-              <Icon name="chip" className="h-4 w-4 text-brand" />
-              <span>Build PC</span>
-            </NavLink>
+            <button
+              type="button"
+              onClick={() => {
+                setMenu(false);
+                openCart();
+              }}
+              className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-ink"
+            >
+              <Icon name="cart" className="h-4 w-4 text-brand" />
+              <span>Shopping cart</span>
+              {count > 0 && (
+                <span className="ml-auto rounded-full bg-brand px-2 py-0.5 text-xs font-bold text-onbrand">
+                  {count}
+                </span>
+              )}
+            </button>
           </nav>
 
           {/* User Section in Mobile Menu */}
           <div className="mt-3 border-t border-line pt-3">
             {isAuthenticated && user ? (
               <div className="space-y-2">
-                <div className="flex items-center justify-between rounded-lg bg-tile/70 p-2.5">
-                  <div>
+                <div className="flex min-w-0 items-center justify-between gap-2 rounded-lg bg-tile/70 p-2.5">
+                  <div className="min-w-0 flex-1">
                     <div className="text-xs font-semibold text-ink">{user.name}</div>
-                    <div className="text-[11px] text-mute">{user.email}</div>
+                    <div className="truncate text-[11px] text-mute">{user.email}</div>
                   </div>
-                  <span className="rounded-md bg-brand/10 px-2 py-0.5 text-xs font-bold uppercase text-brand">
+                  <span className="shrink-0 rounded-md bg-brand/10 px-2 py-0.5 text-xs font-bold uppercase text-brand">
                     {user.role}
                   </span>
                 </div>
@@ -295,16 +311,6 @@ export default function Header() {
             )}
           </div>
 
-          <div className="mt-3 flex items-center justify-between border-t border-line pt-3">
-            <span className="text-sm font-medium text-mute">Appearance</span>
-            <button
-              onClick={toggleTheme}
-              className="inline-flex items-center gap-2 rounded-lg border border-line bg-tile px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-brand"
-            >
-              <Icon name={isDark ? "sun" : "moon"} className={`h-4 w-4 ${isDark ? "text-amber-400" : "text-slate-600"}`} />
-              <span>{isDark ? "Light mode" : "Dark mode"}</span>
-            </button>
-          </div>
         </div>
       )}
     </header>
