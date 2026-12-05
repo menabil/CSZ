@@ -15,6 +15,7 @@ const productRoutes = require("./routes/productRoutes");
 const orderRoutes = require("./routes/orderRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const uploadRoutes = require("./routes/uploadRoutes");
+const analyticsRoutes = require("./routes/analyticsRoutes");
 
 const app = express();
 
@@ -73,6 +74,7 @@ app.get("/", (req, res) => {
       orders: "/api/orders (Public/User create; Admin view all)",
       admin: "/api/admin (Admin dashboard overview)",
       upload: "/api/upload (Cloudinary image upload for Moderator/Admin)",
+      analytics: "/api/analytics/visitors (visitor tracking and admin analytics)",
     },
   });
 });
@@ -84,6 +86,7 @@ app.use("/api/products", productRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/upload", uploadRoutes);
+app.use("/api/analytics", analyticsRoutes);
 
 // Error Handling Middlewares
 app.use(notFound);

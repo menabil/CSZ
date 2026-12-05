@@ -172,4 +172,15 @@ export const api = {
   admin: {
     getDashboardStats: () => request("/admin/dashboard"),
   },
+
+  // Visitor Analytics
+  analytics: {
+    trackVisitor: (visitorId) =>
+      request("/analytics/visitors", {
+        method: "POST",
+        body: JSON.stringify({ visitorId }),
+      }),
+    getVisitorStats: (range = "24h") =>
+      request(`/analytics/visitors?range=${encodeURIComponent(range)}`),
+  },
 };

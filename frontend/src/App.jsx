@@ -5,6 +5,7 @@ import { StoreProvider } from "./context/StoreContext";
 import { LenisProvider } from "./context/LenisContext";
 import { CartProvider } from "./context/CartContext";
 import Preloader from "./components/Preloader";
+import VisitorTracker from "./components/VisitorTracker";
 import Layout from "./components/Layout";
 import AuthModal from "./components/AuthModal";
 import { ProtectedRoute } from "./components/ProtectedRoute";
@@ -32,6 +33,7 @@ export default function App() {
           <StoreProvider>
             <LenisProvider>
               <CartProvider>
+                <VisitorTracker />
                 <Preloader />
                 <AuthModal />
                 <Routes>

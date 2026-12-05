@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import Icon from "../components/Icon";
 import { useStore } from "../context/StoreContext";
 import { money } from "../utils/format";
+import VisitorAnalyticsChart from "./VisitorAnalyticsChart";
 
 export default function AdminDashboard() {
   const { stats, orders, products, updateProductStock, resetStore } = useStore();
@@ -169,6 +170,8 @@ export default function AdminDashboard() {
           <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-rose-500" /> Cancelled ({stats.cancelledCount})</span>
         </div>
       </div>
+
+      <VisitorAnalyticsChart />
 
       <div className="grid min-w-0 gap-4 sm:gap-6 lg:grid-cols-3 lg:gap-8">
         {/* Recent Orders Section (2 cols) */}
