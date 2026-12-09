@@ -295,12 +295,12 @@ function Detail({ p, allProducts }) {
                 <Icon
                   key={star}
                   name="star"
-                  className={`h-4 w-4 ${star <= Math.round(p.rating || 5) ? "text-amber-500" : "text-line"}`}
+                  className={`h-4 w-4 ${star <= Math.round((p.reviews || reviewsList.length) > 0 ? (p.rating || 0) : 0) ? "text-amber-500" : "text-line"}`}
                   fill="currentColor"
                 />
               ))}
             </div>
-            <span className="font-semibold">{p.rating || 5}</span>
+            <span className="font-semibold">{(p.reviews || reviewsList.length) > 0 ? (p.rating || 0) : 0}</span>
             <span className="text-mute">({p.reviews || reviewsList.length} reviews)</span>
           </a>
 
@@ -395,7 +395,7 @@ function Detail({ p, allProducts }) {
           </div>
           <div className="flex items-center gap-2 rounded-xl border border-line bg-card px-4 py-2">
             <Icon name="star" className="h-5 w-5 text-amber-500" fill="currentColor" />
-            <span className="text-lg font-bold">{p.rating || 5}</span>
+            <span className="text-lg font-bold">{(p.reviews || reviewsList.length) > 0 ? p.rating : "0"}</span>
             <span className="text-sm text-mute">
               / 5 ({p.reviews || reviewsList.length} { (p.reviews || reviewsList.length) === 1 ? "review" : "reviews"})
             </span>

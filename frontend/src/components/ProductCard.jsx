@@ -48,9 +48,9 @@ export default function ProductCard({
         <div className="text-xs text-mute">{p.brand}</div>
         <h3 className="mt-1 font-semibold leading-snug"><Link to={`/product/${p.id}`} className="hover:text-brand">{p.name}</Link></h3>
         <div className="mt-2 flex items-center gap-1 text-sm">
-          <Icon name="star" className="h-4 w-4 text-amber-500" fill="currentColor" />
-          <span className="font-semibold">{p.rating}</span>
-          <span className="text-mute">({p.reviews})</span>
+          <Icon name="star" className={`h-4 w-4 ${(p.reviews || 0) > 0 ? "text-amber-500" : "text-line"}`} fill="currentColor" />
+          <span className="font-semibold">{(p.reviews || 0) > 0 ? (p.rating || 0) : 0}</span>
+          <span className="text-mute">({p.reviews || 0})</span>
         </div>
         <div className="mt-auto flex items-end justify-between gap-3 pt-4">
           <div>
@@ -58,7 +58,7 @@ export default function ProductCard({
               <span className="text-xl font-bold">{money(p.price)}</span>
               {p.oldPrice && <span className="text-sm text-mute line-through">{money(p.oldPrice)}</span>}
             </div>
-            <div className={`mt-0.5 text-xs ${out || low ? "text-accent" : "text-mute"}`}>{out ? "Out of stock" : low ? `Only ${p.stock} left` : "In stock"}</div>
+            <div className={`mt-0.5 text-xs ${out ? "text-accent" : "text-mute"}`}>{out ? "Out of stock" : "In stock"}</div>
           </div>
           {onSelectBuildPart ? (
             <button
