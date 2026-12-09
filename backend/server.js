@@ -88,6 +88,20 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/upload", uploadRoutes);
 app.use("/api/analytics", analyticsRoutes);
 
+const { sendContactMessage } = require("./utils/emailService");
+app.post("/api/contact", async (req, res, next) => {
+  try {
+    const { name, email, subject, message } = req.body || {};
+    if (!name || !email || !message) {
+      return res.status(400).json({ success: false, message: "Name, email, and message are required" });
+    }
+    await sendContactMessage({ name, email, subject, message });
+    return res.status(200).json({ success: true, message: "Message sent" });
+  } catch (error) {
+    next(error);
+  }
+});
+
 // Error Handling Middlewares
 app.use(notFound);
 app.use(errorHandler);

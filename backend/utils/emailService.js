@@ -134,6 +134,50 @@ const sendNewOrderNotification = async (order) => {
   }
 };
 
+const sendContactMessage = async ({ name, email, subject, message }) => {
+  const adminEmail = process.env.ADMIN_EMAIL || "admin@csz.com";
+  const mailSubject = subject?.trim()
+    ? `📩 Contact Form: ${subject.trim()}`
+    : `📩 New Contact Message from ${name}`;
+
+  const emailHtml = `
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
+      <div style="background-color: #2563eb; padding: 20px; color: white;">
+        <h2 style="margin: 0; font-size: 18px;">New Contact Message</h2>
+        <p style="margin: 4px 0 0; font-size: 13px; opacity: 0.9;">CSZ Store Contact Form</p>
+      </div>
+      <div style="padding: 24px; color: #1e293b;">
+        <p><strong>Name:</strong> ${name}</p>
+        <p><strong>Email:</strong> ${email}</p>
+        ${subject ? `<p><strong>Subject:</strong> ${subject}</p>` : ""}
+        <div style="margin-top: 16px; padding: 14px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
+          <p style="margin: 0; white-space: pre-wrap;">${message}</p>
+        </div>
+      </div>
+    </div>
+  `;
+
+  try {
+    const transporter = createTransporter();
+    if (transporter) {
+      await transporter.sendMail({
+        from: `"CSZ Store" <${process.env.EMAIL_USER || "no-reply@csz.com"}>`,
+        to: adminEmail,
+        replyTo: email,
+        subject: mailSubject,
+        html: emailHtml,
+      });
+      console.log(`[Nodemailer] Contact message sent to Admin (${adminEmail}) from ${email}`);
+    } else {
+      console.log(`[Nodemailer Simulation] Contact message from ${name} (${email}): ${message}`);
+    }
+  } catch (error) {
+    console.error("[Nodemailer Error] Could not send contact message:", error.message);
+    throw error;
+  }
+};
+
 module.exports = {
   sendNewOrderNotification,
+  sendContactMessage,
 };

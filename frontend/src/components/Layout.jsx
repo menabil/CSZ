@@ -5,6 +5,7 @@ import Header from "./Header";
 import Footer from "./Footer";
 import CartDrawer from "./CartDrawer";
 import Toast from "./Toast";
+import Breadcrumb from "./Breadcrumb";
 import { useLenis } from "../context/LenisContext";
 
 export default function Layout() {
@@ -21,7 +22,10 @@ export default function Layout() {
     <>
       <Announcement />
       <Header />
-      <main><Outlet /></main>
+      <main>
+        <Breadcrumb />
+        <Outlet />
+      </main>
       <Footer />
       <CartDrawer />
       <Toast />

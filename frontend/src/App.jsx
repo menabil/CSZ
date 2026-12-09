@@ -7,6 +7,7 @@ import { CartProvider } from "./context/CartContext";
 import Preloader from "./components/Preloader";
 import VisitorTracker from "./components/VisitorTracker";
 import Layout from "./components/Layout";
+import ScrollToTopButton from "./components/ScrollToTopButton";
 import AuthModal from "./components/AuthModal";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import Home from "./pages/Home";
@@ -102,6 +103,7 @@ export default function App() {
                     />
                   </Route>
                 </Routes>
+                <ScrollToTopButton />
               </CartProvider>
             </LenisProvider>
           </StoreProvider>
