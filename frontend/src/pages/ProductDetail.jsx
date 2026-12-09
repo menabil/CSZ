@@ -127,13 +127,25 @@ function Detail({ p, allProducts }) {
   const hasReviewed =
     user && reviewsList.some((r) => String(r.user) === String(user._id || user.id));
 
+  const formatWarranty = (days) => {
+    const total = Number(days) || 0;
+    if (total <= 0) return "No warranty";
+    const years = Math.floor(total / 365);
+    const months = Math.floor((total % 365) / 30);
+    const remDays = (total % 365) % 30;
+    const parts = [];
+    if (years > 0) parts.push(`${years} ${years === 1 ? "year" : "years"}`);
+    if (months > 0) parts.push(`${months} ${months === 1 ? "month" : "months"}`);
+    if (remDays > 0) parts.push(`${remDays} ${remDays === 1 ? "day" : "days"}`);
+    return `${parts.join(" ")} official warranty`;
+  };
+
   const rows = [
     ["Brand", p.brand],
     ["Category", hasCategory ? p.category : "General Hardware"],
     ["Specifications", p.spec || "Standard"],
-    ["Warranty", "12 months official warranty"],
-    ["Shipping", "Free express delivery on orders over ৳150"],
-    ["Availability", out ? "Out of stock" : `${p.stock} units in stock`],
+    ["Warranty", formatWarranty(p.warrantyDays)],
+    ["Condition", p.condition ? `${p.condition.charAt(0).toUpperCase()}${p.condition.slice(1)}` : "New"],
   ];
 
   const handleReviewSubmit = async (e) => {

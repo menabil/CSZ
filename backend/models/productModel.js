@@ -55,6 +55,11 @@ const productSchema = new mongoose.Schema(
       default: "",
       trim: true,
     },
+    warrantyDays: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
     price: {
       type: Number,
       required: [true, "Price is required"],

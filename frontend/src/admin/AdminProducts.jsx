@@ -59,6 +59,7 @@ export default function AdminProducts() {
     percentOff: "",
     stock: "10",
     condition: "new",
+    warrantyDays: "",
     badge: "",
     image: "",
     images: [],
@@ -103,7 +104,8 @@ export default function AdminProducts() {
       percentOff: "",
       stock: "15",
       condition: "new",
-      badge: "New",
+      warrantyDays: "",
+      badge: "",
       image: "",
       images: [],
     });
@@ -125,6 +127,7 @@ export default function AdminProducts() {
       percentOff: p.oldPrice && p.price ? String(Math.round((1 - p.price / p.oldPrice) * 100)) : "",
       stock: String(p.stock),
       condition: p.condition || "new",
+      warrantyDays: p.warrantyDays ? String(p.warrantyDays) : "",
       badge: p.badge || "",
       image: p.image || p.images?.[0] || "",
       images: [...new Set([p.image, ...(Array.isArray(p.images) ? p.images : [])].filter(Boolean))].slice(0, 6),
@@ -190,6 +193,8 @@ export default function AdminProducts() {
       // Entered price becomes oldPrice, discounted becomes the new price
       finalOldPrice = enteredPrice;
       finalPrice = Math.round(enteredPrice * (1 - pct / 100));
+    } else {
+      finalOldPrice = null;
     }
 
     const productData = {
@@ -204,7 +209,8 @@ export default function AdminProducts() {
       oldPrice: finalOldPrice,
       stock: Number(form.stock),
       condition: form.condition || "new",
-      badge: form.badge || null,
+      warrantyDays: form.warrantyDays ? Math.max(0, Math.floor(Number(form.warrantyDays))) : 0,
+      badge: form.badge.trim() || (form.condition ? `${form.condition.charAt(0).toUpperCase()}${form.condition.slice(1)}` : "New"),
       image: form.images[0] || "",
       images: form.images.slice(1, 6),
     };
@@ -646,20 +652,56 @@ export default function AdminProducts() {
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label className="label" htmlFor="product-category">Category</label>
-                  <input
-                    id="product-category"
-                    list="product-category-options"
-                    required
-                    value={form.category}
-                    onChange={(e) => setForm({ ...form, category: e.target.value })}
-                    className="input"
-                    placeholder="Select or type a category"
-                  />
-                  <datalist id="product-category-options">
-                    <option value="None" />
-                    {categoryOptions.map((category) => <option key={category} value={category} />)}
-                  </datalist>
-                  <p className="mt-1 text-[11px] text-mute">Choose a suggested category or enter a new one.</p>
+                  {(() => {
+                    const isOtherCategory =
+                      form.category !== "None" && !categoryOptions.includes(form.category);
+                    if (isOtherCategory) {
+                      return (
+                        <div className="relative flex items-center">
+                          <input
+                            id="product-category"
+                            type="text"
+                            required
+                            autoFocus
+                            value={form.category}
+                            onChange={(e) => setForm({ ...form, category: e.target.value })}
+                            placeholder="Enter custom category"
+                            className="input pr-14"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setForm({ ...form, category: "None" })}
+                            className="absolute right-2 rounded px-1.5 py-0.5 text-[11px] font-medium text-mute hover:bg-tile hover:text-ink"
+                            title="Back to category list"
+                          >
+                            List
+                          </button>
+                        </div>
+                      );
+                    }
+                    return (
+                      <select
+                        id="product-category"
+                        required
+                        value={form.category}
+                        onChange={(e) =>
+                          setForm({
+                            ...form,
+                            category: e.target.value === "__others__" ? "" : e.target.value,
+                          })
+                        }
+                        className="input"
+                      >
+                        <option value="None">None</option>
+                        {categoryOptions.map((category) => (
+                          <option key={category} value={category}>
+                            {category}
+                          </option>
+                        ))}
+                        <option value="__others__">Others</option>
+                      </select>
+                    );
+                  })()}
                 </div>
                 <div>
                   <label className="label">Brand</label>
@@ -729,6 +771,18 @@ export default function AdminProducts() {
                     value={form.stock}
                     onChange={(e) => setForm({ ...form, stock: e.target.value })}
                     placeholder="10"
+                    className="input"
+                  />
+                </div>
+                <div>
+                  <label className="label">Warranty (Days)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={form.warrantyDays}
+                    onChange={(e) => setForm({ ...form, warrantyDays: e.target.value.replace(/\D/g, "") })}
+                    placeholder="e.g. 365"
                     className="input"
                   />
                 </div>

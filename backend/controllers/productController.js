@@ -119,7 +119,7 @@ const getProductById = async (req, res, next) => {
 // @access  Private / Moderator or Admin ("modarator product add korte parbe")
 const createProduct = async (req, res, next) => {
   try {
-    const { name, category, brand, spec, description, price, oldPrice, stock, badge, image, images } = req.body;
+    const { name, category, brand, spec, description, price, oldPrice, stock, condition, warrantyDays, badge, image, images } = req.body;
 
     if (!name || !category || !brand || !spec || price === undefined) {
       return res.status(400).json({
@@ -152,6 +152,8 @@ const createProduct = async (req, res, next) => {
       price: Number(price),
       oldPrice: oldPrice ? Number(oldPrice) : null,
       stock: stock !== undefined ? Math.max(0, parseInt(stock, 10)) : 0,
+      condition: condition ? condition.trim() : "new",
+      warrantyDays: warrantyDays !== undefined ? Math.max(0, parseInt(warrantyDays, 10) || 0) : 0,
       badge: badge ? badge.trim() : "",
       image: productImages[0] || "",
       images: productImages.slice(1),
@@ -173,7 +175,7 @@ const createProduct = async (req, res, next) => {
 // @access  Private / Moderator or Admin
 const updateProduct = async (req, res, next) => {
   try {
-    const { name, category, brand, spec, description, price, oldPrice, stock, badge, image, images } = req.body;
+    const { name, category, brand, spec, description, price, oldPrice, stock, condition, warrantyDays, badge, image, images } = req.body;
 
     if (images !== undefined && !Array.isArray(images)) {
       return res.status(400).json({
@@ -208,6 +210,8 @@ const updateProduct = async (req, res, next) => {
     if (price !== undefined) product.price = Number(price);
     if (oldPrice !== undefined) product.oldPrice = oldPrice ? Number(oldPrice) : null;
     if (stock !== undefined) product.stock = Math.max(0, parseInt(stock, 10));
+    if (condition !== undefined) product.condition = condition ? condition.trim() : "new";
+    if (warrantyDays !== undefined) product.warrantyDays = Math.max(0, parseInt(warrantyDays, 10) || 0);
     if (badge !== undefined) product.badge = badge ? badge.trim() : "";
     if (productImages) {
       product.image = productImages[0] || "";
