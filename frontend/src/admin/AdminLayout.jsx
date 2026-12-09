@@ -1,4 +1,5 @@
-import { NavLink, Outlet, Link, useNavigate } from "react-router-dom";
+import { useEffect } from "react";
+import { NavLink, Outlet, Link, useLocation, useNavigate } from "react-router-dom";
 import Logo from "../components/Logo";
 import Icon from "../components/Icon";
 import ThemeToggle from "../components/ThemeToggle";
@@ -9,6 +10,11 @@ export default function AdminLayout() {
   const { stats } = useStore();
   const { user, isAdmin, isModerator, logout } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [pathname]);
 
   const handleLogout = () => {
     logout();
