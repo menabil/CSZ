@@ -7,7 +7,7 @@ const StoreContext = createContext(null);
 
 export function StoreProvider({ children }) {
   const { user, isAuthenticated, openAuthModal } = useAuth();
-  const [products, setProducts] = useState(initialProducts);
+  const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [favoriteLists, setFavoriteLists] = useState(() => {

@@ -15,7 +15,7 @@ export default function Shop() {
 }
 
 function ShopView({ slug }) {
-  const { products, pcBuild, selectBuildPart } = useStore();
+  const { products, loading, pcBuild, selectBuildPart } = useStore();
   const navigate = useNavigate();
   const category = useMemo(() => {
     if (!slug) return null;
@@ -28,6 +28,8 @@ function ShopView({ slug }) {
   const q = params.get("q") || "";
   const builderSlot = params.get("builder") || "";
   const [showFilters, setShowFilters] = useState(false);
+  const [page, setPage] = useState(1);
+  const ITEMS_PER_PAGE = 12;
 
   const base = useMemo(
     () => (category ? products.filter((p) => categorySlug(p.category) === category.slug) : products),
@@ -102,17 +104,84 @@ function ShopView({ slug }) {
         </div>
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
+      <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr] lg:items-start">
         <aside className={`${showFilters ? "block" : "hidden"} lg:block`}>
           <div className="lg:sticky lg:top-24"><FilterPanel q={q} setQ={setQ} f={f} onReset={reset} /></div>
         </aside>
-        <ProductGrid
-          products={f.list}
-          onReset={reset}
-          cols="xl:grid-cols-3"
-          onSelectBuildPart={builderSlot ? handleSelectForBuild : undefined}
-          selectedBuildId={selectedBuildId}
-        />
+        <div className="min-w-0">
+          {loading ? (
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              {Array.from({ length: ITEMS_PER_PAGE }, (_, i) => (
+                <div key={i} className="card flex flex-col overflow-hidden p-4 animate-pulse">
+                  <div className="aspect-[4/3] w-full rounded-xl bg-tile" />
+                  <div className="mt-4 h-3 w-1/3 rounded bg-tile" />
+                  <div className="mt-2 h-4 w-3/4 rounded bg-tile" />
+                  <div className="mt-3 h-3 w-1/4 rounded bg-tile" />
+                  <div className="mt-6 flex items-center justify-between">
+                    <div className="h-5 w-20 rounded bg-tile" />
+                    <div className="h-10 w-16 rounded-xl bg-tile" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (() => {
+            const totalPages = Math.max(1, Math.ceil(f.list.length / ITEMS_PER_PAGE));
+            const safePage = Math.min(page, totalPages);
+            const paginatedProducts = f.list.slice(
+              (safePage - 1) * ITEMS_PER_PAGE,
+              safePage * ITEMS_PER_PAGE
+            );
+            const goToPage = (nextPage) => {
+              setPage(nextPage);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            };
+            return (
+              <>
+                <ProductGrid
+                  products={paginatedProducts}
+                  onReset={reset}
+                  cols="xl:grid-cols-3"
+                  onSelectBuildPart={builderSlot ? handleSelectForBuild : undefined}
+                  selectedBuildId={selectedBuildId}
+                />
+                {totalPages > 1 && (
+                  <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => goToPage(safePage - 1)}
+                      disabled={safePage <= 1}
+                      className="btn-outline h-9 px-3 text-sm disabled:opacity-40"
+                    >
+                      Previous
+                    </button>
+                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                      <button
+                        key={p}
+                        type="button"
+                        onClick={() => goToPage(p)}
+                        className={`h-9 min-w-[36px] rounded-lg px-3 text-sm font-medium transition ${
+                          p === safePage
+                            ? "bg-brand text-onbrand shadow-soft"
+                            : "border border-line bg-card text-ink hover:bg-tile"
+                        }`}
+                      >
+                        {p}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => goToPage(safePage + 1)}
+                      disabled={safePage >= totalPages}
+                      className="btn-outline h-9 px-3 text-sm disabled:opacity-40"
+                    >
+                      Next
+                    </button>
+                  </div>
+                )}
+              </>
+            );
+          })()}
+        </div>
       </div>
     </div>
   );
