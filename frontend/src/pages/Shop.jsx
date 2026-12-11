@@ -19,6 +19,8 @@ function ShopView({ slug }) {
   const navigate = useNavigate();
   const category = useMemo(() => {
     if (!slug) return null;
+    if (slug === "others") return { name: "Others", slug: "others" };
+    if (slug === "audio") return { name: "Audio", slug: "audio" };
     const predefined = CATEGORIES.find((item) => item.slug === slug);
     if (predefined) return predefined;
     const product = products.find((item) => categorySlug(item.category) === slug);
@@ -31,10 +33,14 @@ function ShopView({ slug }) {
   const [page, setPage] = useState(1);
   const ITEMS_PER_PAGE = 12;
 
-  const base = useMemo(
-    () => (category ? products.filter((p) => categorySlug(p.category) === category.slug) : products),
-    [category, products]
-  );
+  const base = useMemo(() => {
+    if (!category) return products;
+    if (category.slug === "others") {
+      const excluded = new Set([...CATEGORIES.map((c) => c.slug), "audio"]);
+      return products.filter((p) => !excluded.has(categorySlug(p.category)));
+    }
+    return products.filter((p) => categorySlug(p.category) === category.slug);
+  }, [category, products]);
   const f = useProductFilter(base, q);
 
   if (slug && !category) return <NotFound />;
@@ -125,9 +131,14 @@ function ShopView({ slug }) {
               ))}
             </div>
           ) : (() => {
-            const totalPages = Math.max(1, Math.ceil(f.list.length / ITEMS_PER_PAGE));
+            const excludedCategories = new Set([...CATEGORIES.map((c) => c.name.toLowerCase()), "audio"]);
+            const displayList =
+              slug === "others"
+                ? f.list.filter((p) => !excludedCategories.has((p.category || "").toLowerCase()))
+                : f.list;
+            const totalPages = Math.max(1, Math.ceil(displayList.length / ITEMS_PER_PAGE));
             const safePage = Math.min(page, totalPages);
-            const paginatedProducts = f.list.slice(
+            const paginatedProducts = displayList.slice(
               (safePage - 1) * ITEMS_PER_PAGE,
               safePage * ITEMS_PER_PAGE
             );

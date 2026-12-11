@@ -7,12 +7,16 @@ import { categoryImages } from "../assets/images";
 import { money } from "../utils/format";
 import Icon from "../components/Icon";
 
-const COMPONENT_SLOTS = CATEGORIES.map((c) => ({
-  key: c.name,
-  label: c.name,
-  slug: c.slug,
-  required: ["Processors", "Motherboards", "Memory", "Storage", "Power Supplies"].includes(c.name),
-}));
+const COMPONENT_SLOTS = [
+  ...CATEGORIES.map((c) => ({
+    key: c.name,
+    label: c.name,
+    slug: c.slug,
+    required: ["Processors", "Motherboards", "Memory", "Storage", "Power Supplies"].includes(c.name),
+  })),
+  { key: "Audio", label: "Audio", slug: "audio", required: false },
+  { key: "Others", label: "Others", slug: "others", required: false },
+];
 
 export default function BuildPC() {
   const { products, pcBuild, removeBuildPart, clearPcBuild } = useStore();
